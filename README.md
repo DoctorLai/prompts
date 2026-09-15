@@ -1,2 +1,1 @@
-# prompts
-My Prompts
+A collection of prompts.
