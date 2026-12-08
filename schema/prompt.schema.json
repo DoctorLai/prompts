@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/doctorlai/prompts/blob/main/schema/prompt.schema.json",
+  "title": "Prompt metadata",
+  "description": "Optional sidecar for content/<category>/<id>.txt, stored as content/<category>/<id>.json. Every field is optional.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "description": "Display title. Defaults to a title derived from the file name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "tags": {
+      "description": "Free-form tags used for filtering. Normalized to lowercase-with-hyphens.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "uniqueItems": true
+    },
+    "notes": {
+      "description": "Usage tips shown under the prompt (e.g. how to fill in placeholders).",
+      "type": "string"
+    },
+    "model": {
+      "description": "Model or tool used to generate the sample images.",
+      "type": "string"
+    },
+    "source": {
+      "description": "Where the prompt came from (credit/attribution URL).",
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "date": {
+      "description": "Date added (YYYY-MM-DD). Defaults to the date the prompt was first committed.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "cover": {
+      "description": "File name of the image to use as the gallery cover. Defaults to the first image.",
+      "type": "string"
+    },
+    "language": {
+      "description": "Prompt language. Auto-detected when omitted.",
+      "enum": ["en", "zh-Hans", "zh-Hant", "ja", "ko"]
+    }
+  }
+}

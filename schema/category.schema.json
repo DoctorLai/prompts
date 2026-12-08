@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/doctorlai/prompts/blob/main/schema/category.schema.json",
+  "title": "Category metadata",
+  "description": "Optional metadata for a category folder, stored as content/<category>/_category.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "description": "Display name. Defaults to the folder name in title case.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "description": {
+      "description": "Short description of the category.",
+      "type": "string"
+    }
+  }
+}

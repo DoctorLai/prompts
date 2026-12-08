@@ -1,0 +1,16 @@
+# Store text with LF line endings and check it out with LF on every platform.
+* text=auto eol=lf
+
+# Images and fonts are binary: never convert line endings or show text diffs.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Collapse the generated lock file in pull request diffs and keep it out of language statistics.
+package-lock.json linguist-generated=true

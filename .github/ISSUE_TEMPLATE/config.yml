@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/doctorlai/prompts/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
+  - name: Contribute a prompt
+    url: https://github.com/doctorlai/prompts/blob/main/CONTRIBUTING.md
+    about: New prompts and images are added with a pull request. The guide shows how, in the browser.
