@@ -1,0 +1,10 @@
+dist/
+coverage/
+.cache/
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+package-lock.json
+# Contributed metadata is validated by the build; don't fail contributors on formatting.
+content/

@@ -1,0 +1,196 @@
+import { currentHash, expect, promptHash, searchBox, test } from './fixtures.mjs';
+
+/** A Simplified-Chinese query whose Traditional form appears in a zh-Hant prompt. */
+function simplifiedQueryForTraditionalPrompt(index) {
+  const [from, to] = index.search.t2s;
+  const simplify = (text) =>
+    [...text].map((c) => (from.includes(c) ? to[from.indexOf(c)] : c)).join('');
+  for (const prompt of index.prompts.filter((p) => p.language === 'zh-Hant')) {
+    const chars = [...prompt.text];
+    for (let i = 0; i + 1 < chars.length; i++) {
+      const pair = chars[i] + chars[i + 1];
+      if (/^\p{Script=Han}{2}$/u.test(pair) && simplify(pair) !== pair) {
+        return { prompt, query: simplify(pair) };
+      }
+    }
+  }
+  return null;
+}
+
+test('lists every prompt without horizontal overflow', async ({ page, index }) => {
+  await page.goto('./');
+  await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+  await expect(page.locator('#result-count')).toHaveText(`${index.prompts.length} prompts`);
+  // Compare with the device width: mobile browsers widen innerWidth to fit overflowing pages.
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+test('serves every image the index references', async ({ request, index }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'independent of the device; checked once');
+  const urls = new Set(
+    index.prompts.flatMap((p) => p.images.flatMap((i) => [i.src, i.thumb.src, i.display.src])),
+  );
+  for (const url of urls) {
+    const response = await request.head(url);
+    expect(response.status(), url).toBe(200);
+    expect(response.headers()['content-type'], url).toMatch(/^image\//);
+  }
+});
+
+test('opens every prompt and loads each of its images', async ({ page, index }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'checked once');
+  test.setTimeout(30_000 + index.prompts.length * 3_000);
+  await page.goto('./');
+  for (const prompt of index.prompts) {
+    for (let i = 0; i < Math.max(prompt.images.length, 1); i++) {
+      const hash = promptHash(prompt.id, i > 0 ? `?image=${i + 1}` : '');
+      await page.evaluate((target) => {
+        location.hash = target;
+      }, hash);
+      const dialog = page.getByRole('dialog', { name: prompt.title, exact: true });
+      await expect(dialog, prompt.id).toBeVisible();
+      await expect(dialog.locator('#prompt-text')).toHaveText(prompt.text);
+      const image = prompt.images[i];
+      if (!image) continue;
+      const viewer = dialog.locator('#viewer-image');
+      await expect(viewer).toHaveAttribute('src', image.display.src);
+      const width = await viewer.evaluate(async (img) => {
+        await img.decode();
+        return img.naturalWidth;
+      });
+      expect(width, `${prompt.id} ${image.file}`).toBe(image.display.width);
+    }
+  }
+});
+
+test('a Simplified Chinese query finds Traditional Chinese prompts', async ({ page, index }) => {
+  const target = simplifiedQueryForTraditionalPrompt(index);
+  test.skip(!target, 'no Traditional Chinese prompt in the collection');
+  await page.goto('./');
+  await searchBox(page).fill(target.query);
+  await expect.poll(() => currentHash(page)).toContain('q=');
+  const card = page.locator(`.card-link[data-id="${target.prompt.id}"]`);
+  await expect(card).toBeVisible();
+  await expect(card.locator('mark').first()).toBeAttached();
+});
+
+test('shows an empty state that clears the search', async ({ page, index }) => {
+  await page.goto('./#/?q=zzzz-no-such-prompt');
+  await expect(page.getByText('No prompts match your search.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search and filters' }).click();
+  await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+  await expect(searchBox(page)).toHaveValue('');
+});
+
+test('tag chips filter the gallery and survive a reload', async ({ page, index }) => {
+  const [tag] = index.tags;
+  test.skip(!tag, 'no tags in the collection');
+  const chip = page
+    .locator('#facet-tags .chip')
+    .filter({ has: page.getByText(`#${tag.id}`, { exact: true }) });
+
+  await page.goto('./');
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => currentHash(page)).toContain(`tags=${encodeURIComponent(tag.id)}`);
+  await expect(page.locator('.card')).toHaveCount(tag.count);
+
+  await page.reload();
+  await expect(page.locator('.card')).toHaveCount(tag.count);
+  await chip.click();
+  await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+});
+
+test('opens a prompt and returns to the same gallery view', async ({ page, index }) => {
+  await page.goto('./#/?sort=title');
+  const card = page.locator('.card-link').first();
+  const id = await card.getAttribute('data-id');
+  const prompt = index.prompts.find((p) => p.id === id);
+
+  await card.click();
+  const dialog = page.getByRole('dialog', { name: prompt.title });
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => currentHash(page)).toBe(promptHash(id, '?sort=title'));
+  await expect(dialog.locator('#prompt-text')).toHaveText(prompt.text);
+  for (const part of ['#info-meta', '#viewer-caption']) {
+    await expect(dialog.locator(part)).not.toContainText('null');
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => currentHash(page)).toBe('#/?sort=title');
+  await expect(card).toBeFocused();
+});
+
+test('keeps a search typed just before opening a prompt', async ({ page, index }) => {
+  await page.goto('./');
+  const id = await page.locator('.card-link').first().getAttribute('data-id');
+  const word = index.prompts.find((p) => p.id === id).title.split(' ')[0];
+  // Click within the search debounce window: the dialog must stay open afterwards.
+  await searchBox(page).fill(word);
+  await page.locator(`.card-link[data-id="${id}"]`).click();
+  await page.waitForTimeout(500);
+  await expect(page.locator('dialog#detail')).toBeVisible();
+  await expect.poll(() => currentHash(page)).toBe(promptHash(id, `?q=${encodeURIComponent(word)}`));
+});
+
+test('steps through images and prompts', async ({ page, index }) => {
+  const prompt = index.prompts.find((p) => p.images.length > 1);
+  test.skip(!prompt, 'no prompt with several images');
+  const count = prompt.images.length;
+  const counter = page.locator('#viewer-counter');
+  const position = page.locator('#detail-position');
+
+  await page.goto(`./${promptHash(prompt.id)}`);
+  await expect(counter).toHaveText(`1 / ${count}`);
+  await page.getByRole('button', { name: 'Next image' }).click();
+  await expect(counter).toHaveText(`2 / ${count}`);
+  await expect.poll(() => currentHash(page)).toContain('image=2');
+  await page.getByRole('button', { name: `Show image ${count} of ${count}` }).click();
+  await expect(counter).toHaveText(`${count} / ${count}`);
+
+  // At the last image, → continues with the next prompt (K/J step whole prompts).
+  const [at, total] = (await position.textContent()).split(' / ').map(Number);
+  if (at < total) {
+    await page.keyboard.press('ArrowRight');
+    await expect(position).toHaveText(`${at + 1} / ${total}`);
+    await page.keyboard.press('k');
+  } else {
+    await page.keyboard.press('k');
+    await expect(position).toHaveText(`${at - 1} / ${total}`);
+    await page.keyboard.press('j');
+  }
+  await expect(position).toHaveText(`${at} / ${total}`);
+  await expect(page.getByRole('dialog', { name: prompt.title })).toBeVisible();
+});
+
+test('copies the prompt to the clipboard', async ({ page, context, index }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const [prompt] = index.prompts;
+  await page.goto(`./${promptHash(prompt.id)}`);
+  await page.getByRole('button', { name: 'Copy prompt' }).click();
+  await expect(page.locator('#toast')).toHaveText('Prompt copied to clipboard');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt.text);
+});
+
+test('falls back to the gallery for an unknown prompt', async ({ page, index }) => {
+  await page.goto('./#/prompt/nope/missing');
+  await expect(page.locator('#toast')).toContainText('was not found');
+  await expect.poll(() => currentHash(page)).toBe('#/');
+  await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+});
+
+test('keyboard shortcuts focus the search and open the help', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a hardware keyboard');
+  await page.goto('./');
+  await page.locator('.card').first().waitFor();
+  await page.keyboard.press('/');
+  await expect(searchBox(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('?');
+  const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(help).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(help).toBeHidden();
+});

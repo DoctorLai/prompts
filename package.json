@@ -1,0 +1,61 @@
+{
+  "name": "prompts",
+  "version": "2026.12.8",
+  "private": true,
+  "description": "A searchable static gallery of AI image-generation prompts and their sample images.",
+  "keywords": [
+    "prompts",
+    "ai-art",
+    "image-generation",
+    "prompt-engineering",
+    "gallery",
+    "static-site",
+    "github-pages"
+  ],
+  "homepage": "https://doctorlai.github.io/prompts/",
+  "bugs": {
+    "url": "https://github.com/doctorlai/prompts/issues"
+  },
+  "license": "MIT",
+  "author": "DoctorLai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/doctorlai/prompts.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "npm run build && npm run serve",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/build.mjs --check",
+    "serve": "node scripts/serve.mjs",
+    "check:contribution": "node scripts/check-contribution.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && prettier --check .",
+    "lint:fix": "eslint --fix . && prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
+    "check": "npm run lint && npm run coverage && npm run build && npm run test:e2e",
+    "ci": "npm run check && npm run check:contribution",
+    "clean": "node -e \"for (const dir of ['dist', '.cache', 'coverage', 'test-results', 'playwright-report', 'blob-report']) require('node:fs').rmSync(dir, { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "happy-dom": "^21.0.4",
+    "opencc-js": "^1.4.2",
+    "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
+    "vitest": "^5.1.2"
+  }
+}

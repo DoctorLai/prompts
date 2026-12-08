@@ -1,0 +1,101 @@
+import { createNormalizer, parseQuery, scoreEntry } from './search.js';
+
+export const LANGUAGE_NAMES = {
+  en: 'English',
+  'zh-Hans': '简体中文',
+  'zh-Hant': '繁體中文',
+  ja: '日本語',
+  ko: '한국어',
+};
+
+export const LANGUAGE_SHORT = { en: 'EN', 'zh-Hans': '简', 'zh-Hant': '繁', ja: '日', ko: '한' };
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+const byId = (a, b) => collator.compare(a.prompt.id, b.prompt.id);
+const newestFirst = (a, b) => b.time - a.time || byId(a, b);
+const SORTERS = {
+  newest: newestFirst,
+  oldest: (a, b) => a.time - b.time || byId(a, b),
+  title: (a, b) => collator.compare(a.prompt.title, b.prompt.title) || byId(a, b),
+  relevance: (a, b) => b.score - a.score || newestFirst(a, b),
+};
+
+const countInto = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
+
+/**
+ * Wrap data/index.json with search, filtering, faceting and sorting.
+ * @param {object} index parsed data/index.json
+ */
+export function createCatalog(index) {
+  const normalize = createNormalizer(index.search?.t2s);
+  const entries = index.prompts.map((prompt) => ({
+    prompt,
+    nTitle: normalize(prompt.title),
+    nTags: prompt.tags.map(normalize),
+    nText: normalize(prompt.text),
+    nExtra: normalize(
+      [
+        prompt.id,
+        prompt.model ?? '',
+        prompt.notes ?? '',
+        ...prompt.images.map((image) => image.label),
+      ].join('\n'),
+    ),
+    time: Date.parse(prompt.added) || 0,
+    score: 0,
+  }));
+  const entriesById = new Map(entries.map((entry) => [entry.prompt.id, entry]));
+
+  /**
+   * Run a search. Each facet's counts ignore that facet's own selection (so you can see what
+   * switching would give), except tags, which combine with AND and count within the results.
+   * The favorites toggle works like a facet too: `facets.favorites` counts the favorites among
+   * the results the other filters give.
+   * @param {import('./route.js').State} state
+   * @param {{favorites?: {has: (id: string) => boolean}}} [options]
+   */
+  function search(state, { favorites = new Set() } = {}) {
+    const query = parseQuery(state.q, normalize);
+    const hasQuery = query.include.length > 0 || query.exclude.length > 0;
+    const matched = [];
+    for (const entry of entries) {
+      const score = hasQuery ? scoreEntry(entry, query) : 0;
+      if (score >= 0) matched.push({ ...entry, score });
+    }
+
+    const inCategory = (e) => !state.category || e.prompt.category === state.category;
+    const inLanguage = (e) => !state.lang || e.prompt.language === state.lang;
+    const hasTags = (e) => state.tags.every((tag) => e.prompt.tags.includes(tag));
+    const isFavorite = (e) => favorites.has(e.prompt.id);
+
+    const categories = new Map();
+    const languages = new Map();
+    const tags = new Map();
+    let favoriteCount = 0;
+    const results = [];
+    for (const entry of matched) {
+      const category = inCategory(entry);
+      const language = inLanguage(entry);
+      const tagged = hasTags(entry);
+      const favorite = isFavorite(entry);
+      const kept = !state.favorites || favorite;
+      if (language && tagged && kept) countInto(categories, entry.prompt.category);
+      if (category && tagged && kept) countInto(languages, entry.prompt.language);
+      if (category && language && tagged && favorite) favoriteCount += 1;
+      if (category && language && tagged && kept) {
+        results.push(entry);
+        for (const tag of entry.prompt.tags) countInto(tags, tag);
+      }
+    }
+
+    const sort = state.sort === 'relevance' && !hasQuery ? 'newest' : state.sort;
+    results.sort(SORTERS[sort] ?? SORTERS.newest);
+    return {
+      results,
+      facets: { categories, languages, tags, favorites: favoriteCount },
+      terms: query.include,
+    };
+  }
+
+  return { entries, byId: entriesById, normalize, search };
+}

@@ -1,0 +1,246 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { USAGE, main } from '../../scripts/build.mjs';
+import { assertSafeOutDir, build } from '../../scripts/lib/build.mjs';
+
+const siteDir = fileURLToPath(new URL('../../site', import.meta.url));
+
+async function makeImage(file, width, height) {
+  await sharp({ create: { width, height, channels: 3, background: '#3366aa' } })
+    .png()
+    .toFile(file);
+}
+
+describe('build', () => {
+  let root;
+  let outDir;
+  let result;
+
+  beforeAll(async () => {
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'prompts-build-'));
+    outDir = path.join(root, 'dist');
+    const content = path.join(root, 'content', 'girl');
+    await fs.mkdir(content, { recursive: true });
+    await fs.writeFile(
+      path.join(root, 'site.config.json'),
+      JSON.stringify({
+        title: 'Test <Prompts>',
+        repository: 'https://github.com/o/r/',
+        url: 'https://example.com/prompts/',
+        buyMeACoffee: 'https://buymeacoffee.com/test',
+        disqus: 'test-forum_1',
+      }),
+    );
+    await fs.writeFile(path.join(content, '01.txt'), '寫實攝影風格，4:5 直式構圖。');
+    await fs.writeFile(path.join(content, '01.json'), '{"tags": ["street"], "date": "2026-02-03"}');
+    await makeImage(path.join(content, '01-1.png'), 300, 400);
+    await makeImage(path.join(content, '01-2.png'), 2400, 1200);
+    await fs.writeFile(path.join(content, 'night-kitchen.txt'), 'A late night kitchen, 9:16');
+    result = await build({ root, siteDir, outDir, cacheDir: path.join(root, '.cache') });
+  });
+
+  afterAll(() => fs.rm(root, { recursive: true, force: true }));
+
+  it('writes a complete index', async () => {
+    assert.equal(result.diagnostics.errors.length, 0);
+    const index = JSON.parse(await fs.readFile(path.join(outDir, 'data', 'index.json'), 'utf8'));
+    assert.equal(index.version, 1);
+    // Not a git repository: the build date stands in for the version.
+    assert.match(index.build.version, /^\d{4}-\d{2}-\d{2}$/);
+    assert.deepEqual([index.build.commit, index.build.sha], [null, null]);
+    assert.equal(index.site.title, 'Test <Prompts>');
+    assert.equal(index.site.repository, 'https://github.com/o/r');
+    assert.equal(index.site.buyMeACoffee, 'https://buymeacoffee.com/test');
+    assert.equal(index.site.url, 'https://example.com/prompts/');
+    assert.equal(index.site.disqus, 'test-forum_1');
+    assert.deepEqual(index.categories, [{ id: 'girl', title: 'Girl', description: '', count: 2 }]);
+    assert.deepEqual(index.tags, [{ id: 'street', count: 1 }]);
+
+    const [first, second] = index.prompts;
+    assert.equal(first.id, 'girl/01');
+    assert.equal(first.title, 'Girl #01');
+    assert.equal(first.language, 'zh-Hant');
+    assert.equal(first.aspectRatio, '4:5');
+    assert.equal(first.added, '2026-02-03T00:00:00.000Z');
+    assert.equal(first.path, 'content/girl/01.txt');
+    assert.equal(second.title, 'Night kitchen');
+    assert.equal(second.language, 'en');
+    assert.deepEqual(second.images, []);
+
+    // The shipped Traditional -> Simplified map covers the corpus characters.
+    const [from, to] = index.search.t2s;
+    assert.equal(to[from.indexOf('寫')], '写');
+  });
+
+  it('publishes originals plus thumbnail and display derivatives', async () => {
+    const index = JSON.parse(await fs.readFile(path.join(outDir, 'data', 'index.json'), 'utf8'));
+    const [small, large] = index.prompts[0].images;
+    assert.deepEqual(
+      [small.file, small.label, small.width, small.height],
+      ['01-1.png', '1', 300, 400],
+    );
+    assert.deepEqual([large.display.width, large.display.height], [1600, 800], 'capped at 1600px');
+    assert.deepEqual([small.thumb.width, small.thumb.height], [600, 800]);
+    for (const src of [small.src, small.thumb.src, small.display.src, large.display.src]) {
+      await fs.access(path.join(outDir, decodeURIComponent(src)));
+    }
+  });
+
+  it('fills the HTML template and fingerprints the assets folder', async () => {
+    const html = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /%(ASSETS|BUILD|TITLE|DESCRIPTION)%/);
+    assert.match(html, /<title>Test &lt;Prompts&gt;<\/title>/);
+    const assets = html.match(/src="(assets\/[0-9a-f]{10})\/main\.js"/)?.[1];
+    assert.ok(assets, 'main.js is referenced from a hashed folder');
+    await fs.access(path.join(outDir, assets, 'styles.css'));
+    await fs.access(path.join(outDir, 'favicon.svg'));
+    await fs.access(path.join(outDir, 'lang', 'zh-TW.json'));
+  });
+
+  it('keeps the build id stable, but changes it when only a translation changes', async () => {
+    const site = path.join(root, 'site-copy');
+    await fs.cp(siteDir, site, { recursive: true });
+    const buildIdOf = async (out) => {
+      await build({ root, siteDir: site, outDir: out, cacheDir: path.join(root, '.cache') });
+      const html = await fs.readFile(path.join(out, 'index.html'), 'utf8');
+      return html.match(/data-build="([0-9a-f]+)"/)[1];
+    };
+    const first = await buildIdOf(path.join(root, 'out-a'));
+    assert.equal(await buildIdOf(path.join(root, 'out-b')), first);
+    const german = path.join(site, 'lang', 'de.json');
+    await fs.writeFile(german, (await fs.readFile(german, 'utf8')).replace('Zufällig', 'Würfeln'));
+    assert.notEqual(await buildIdOf(path.join(root, 'out-c')), first);
+  });
+
+  it('writes nothing when the content has errors', async () => {
+    const broken = path.join(root, 'broken');
+    await fs.mkdir(path.join(broken, 'girl'), { recursive: true });
+    await fs.writeFile(path.join(broken, 'girl', 'x.txt'), 'text');
+    await fs.writeFile(path.join(broken, 'girl', 'x.json'), '{ not json');
+    const brokenOut = path.join(root, 'broken-dist');
+    const { diagnostics, index } = await build({
+      root,
+      contentDir: broken,
+      siteDir,
+      outDir: brokenOut,
+    });
+    assert.equal(index, null);
+    assert.equal(diagnostics.errors.length, 1);
+    await assert.rejects(fs.access(brokenOut));
+  });
+
+  it('rejects links and a Disqus shortname that could point elsewhere', async () => {
+    const other = await fs.mkdtemp(path.join(os.tmpdir(), 'prompts-config-'));
+    try {
+      await fs.mkdir(path.join(other, 'content'));
+      await fs.writeFile(
+        path.join(other, 'site.config.json'),
+        JSON.stringify({
+          url: 'https://example.com/#/',
+          buyMeACoffee: 'javascript:alert(1)',
+          disqus: 'evil.example/x?',
+        }),
+      );
+      const { diagnostics } = await build({ root: other, siteDir, check: true });
+      assert.deepEqual(
+        diagnostics.errors.map(({ message, file }) => `${file}: ${message}`),
+        [
+          'site.config.json: "buyMeACoffee" must be an https:// address',
+          'site.config.json: "url" must be an https:// address without "?" or "#"',
+          'site.config.json: "disqus" must be a Disqus shortname: letters, digits, "-" and "_"',
+        ],
+      );
+    } finally {
+      await fs.rm(other, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses output folders that overlap the sources', () => {
+    const sources = [path.join(root, 'content'), siteDir];
+    for (const bad of [
+      root,
+      path.dirname(root),
+      path.join(root, 'content'),
+      path.join(root, 'content', 'x'),
+    ]) {
+      assert.throws(() => assertSafeOutDir(bad, { root, sources }), /Refusing/, bad);
+    }
+    assert.doesNotThrow(() => assertSafeOutDir(outDir, { root, sources }));
+  });
+});
+
+describe('build CLI', () => {
+  let root;
+  const run = async (argv, extra = {}) => {
+    const out = [];
+    const err = [];
+    const code = await main(argv, {
+      root,
+      cwd: root,
+      log: (line) => out.push(line),
+      error: (line) => err.push(line),
+      github: false,
+      ...extra,
+    });
+    return { code, out: out.join('\n'), err: err.join('\n') };
+  };
+
+  beforeAll(async () => {
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'prompts-cli-'));
+    const content = path.join(root, 'content', 'cats');
+    await fs.mkdir(content, { recursive: true });
+    await fs.symlink(siteDir, path.join(root, 'site'));
+    await fs.writeFile(path.join(content, 'tabby.txt'), 'A tabby cat');
+    await makeImage(path.join(content, 'tabby.png'), 30, 40);
+    await fs.writeFile(path.join(content, 'draft.txt'), 'No image yet');
+  });
+
+  afterAll(() => fs.rm(root, { recursive: true, force: true }));
+
+  it('validates without writing and reports warnings', async () => {
+    const { code, out, err } = await run(['--check']);
+    assert.equal(code, 0);
+    assert.match(out, /^✓ Checked 2 prompts and 1 image in 1 category with 1 warning in /);
+    assert.match(err, /warn +content\/cats\/draft\.txt: Prompt has no images/);
+    await assert.rejects(fs.access(path.join(root, 'dist')));
+  });
+
+  it('fails on warnings with --strict and prints GitHub annotations in Actions', async () => {
+    const { code, err } = await run(['--check', '--strict'], { github: true });
+    assert.equal(code, 1);
+    assert.match(err, /^::warning file=content\/cats\/draft\.txt::Prompt has no images$/m);
+    assert.match(err, /1 warning, failing because of --strict/);
+  });
+
+  it('builds into the requested folder', async () => {
+    const { code, out } = await run(['--out', 'public']);
+    assert.equal(code, 0);
+    assert.match(out, /^✓ Built 2 prompts and 1 image in 1 category into public\/ with 1 warning/);
+    await fs.access(path.join(root, 'public', 'index.html'));
+  });
+
+  it('writes nothing when the content has errors', async () => {
+    await fs.writeFile(path.join(root, 'content', 'cats', 'tabby.json'), '{"titel": "typo"}');
+    try {
+      const { code, err } = await run(['--out', 'broken']);
+      assert.equal(code, 1);
+      assert.match(err, /Unknown metadata field "titel"/);
+      assert.match(err, /✗ 1 error with 1 warning\. Nothing was written\./);
+      await assert.rejects(fs.access(path.join(root, 'broken')));
+    } finally {
+      await fs.rm(path.join(root, 'content', 'cats', 'tabby.json'));
+    }
+  });
+
+  it('prints usage for --help and rejects unknown options', async () => {
+    assert.deepEqual(await run(['--help']), { code: 0, out: USAGE, err: '' });
+    const unknown = await run(['--nope']);
+    assert.equal(unknown.code, 2);
+    assert.match(unknown.err, /Unknown option '--nope'/);
+  });
+});

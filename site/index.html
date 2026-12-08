@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-build="%BUILD%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>%TITLE%</title>
+    <meta name="description" content="%DESCRIPTION%" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="%TITLE%" />
+    <meta property="og:description" content="%DESCRIPTION%" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apply a saved color theme before the first paint (see site/src/theme.js).
+      try {
+        var savedTheme = JSON.parse(localStorage.getItem('prompts.theme'));
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (error) {
+        // Storage is unavailable: follow the system theme.
+      }
+    </script>
+    <link rel="stylesheet" href="%ASSETS%/styles.css" />
+    <link rel="preload" href="data/index.json?v=%BUILD%" as="fetch" crossorigin="anonymous" />
+    <link rel="modulepreload" href="%ASSETS%/main.js" />
+    <script type="module" src="%ASSETS%/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#results" data-i18n="skipToResults">Skip to results</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#/">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l2.3 6.4 6.4 2.3-6.4 2.3-2.3 6.4-2.3-6.4-6.4-2.3 6.4-2.3z" />
+          </svg>
+          <span class="brand-name">%TITLE%</span>
+        </a>
+        <form class="search" id="search-form" role="search">
+          <label class="visually-hidden" for="search" data-i18n="search.label"
+            >Search prompts</label
+          >
+          <svg class="search-icon icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search prompts…"
+            data-i18n-placeholder="search.placeholder"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <kbd class="search-hint" aria-hidden="true">/</kbd>
+        </form>
+        <label class="locale-picker" title="Language" data-i18n-title="header.language">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path
+              d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"
+            />
+          </svg>
+          <span class="locale-name" id="locale-name" aria-hidden="true">English</span>
+          <select id="locale" aria-label="Language" data-i18n-aria-label="header.language">
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button class="icon-button" id="theme-button" type="button"></button>
+        <button
+          class="icon-button"
+          id="help-button"
+          type="button"
+          aria-label="Keyboard shortcuts"
+          data-i18n-aria-label="help.title"
+          title="Keyboard shortcuts (?)"
+          data-i18n-title="help.title"
+          data-shortcut="?"
+        >
+          <span aria-hidden="true">?</span>
+        </button>
+        <a
+          class="icon-button"
+          id="repo-link"
+          href="#/"
+          target="_blank"
+          rel="noopener"
+          aria-label="Source on GitHub"
+          data-i18n-aria-label="source"
+          title="Source on GitHub"
+          data-i18n-title="source"
+          hidden
+        >
+          <svg class="icon icon-fill" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+            />
+          </svg>
+        </a>
+        <a
+          class="coffee-link"
+          id="coffee-link"
+          href="#/"
+          target="_blank"
+          rel="noopener"
+          aria-label="Buy me a coffee"
+          data-i18n-aria-label="action.coffee"
+          title="Buy me a coffee"
+          data-i18n-title="action.coffee"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+            <path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16" />
+            <path d="M8 2.5V5M12 2.5V5M4 21h12" />
+          </svg>
+          <span class="coffee-label" data-i18n="action.coffee">Buy me a coffee</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="page" id="main">
+      <section
+        class="filters"
+        id="filters"
+        aria-label="Filters"
+        data-i18n-aria-label="filters.label"
+        hidden
+      >
+        <div class="facet" id="facet-category" hidden>
+          <span class="facet-label" id="facet-category-label" data-i18n="facet.category"
+            >Category</span
+          >
+          <div class="chips" role="group" aria-labelledby="facet-category-label"></div>
+        </div>
+        <div class="facet" id="facet-language" hidden>
+          <span class="facet-label" id="facet-language-label" data-i18n="facet.language"
+            >Language</span
+          >
+          <div class="chips" role="group" aria-labelledby="facet-language-label"></div>
+        </div>
+        <div class="facet" id="facet-tags" hidden>
+          <span class="facet-label" id="facet-tags-label" data-i18n="facet.tags">Tags</span>
+          <div class="chips" role="group" aria-labelledby="facet-tags-label"></div>
+        </div>
+      </section>
+
+      <div class="toolbar" id="toolbar" hidden>
+        <p class="result-count" id="result-count" role="status"></p>
+        <button
+          class="link-button"
+          id="clear-filters"
+          type="button"
+          data-i18n="toolbar.clear"
+          hidden
+        >
+          Clear filters
+        </button>
+        <span class="spacer"></span>
+        <button
+          class="toggle-button favorite-toggle"
+          id="favorites-toggle"
+          type="button"
+          aria-pressed="false"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 20.5C9 18.5 3 14 3 8.8 3 6 5 4 7.6 4c1.8 0 3.3 1 4.4 2.6C13.1 5 14.6 4 16.4 4 19 4 21 6 21 8.8c0 5.2-6 9.7-9 11.7z"
+            />
+          </svg>
+          <span data-i18n="toolbar.favorites">Favorites</span>
+          <span class="chip-count" id="favorites-count"></span>
+        </button>
+        <button
+          class="toggle-button"
+          id="random-button"
+          type="button"
+          title="Open a random prompt (R)"
+          data-i18n-title="help.random"
+          data-shortcut="R"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+            <path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" />
+          </svg>
+          <span data-i18n="toolbar.random">Random</span>
+        </button>
+        <label class="sort">
+          <span data-i18n="sort.label">Sort</span>
+          <select id="sort">
+            <option value="relevance" data-i18n="sort.relevance">Relevance</option>
+            <option value="newest" data-i18n="sort.newest">Newest</option>
+            <option value="oldest" data-i18n="sort.oldest">Oldest</option>
+            <option value="title" data-i18n="sort.title">Title (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="status" id="status">Loading prompts…</p>
+      <ol
+        class="grid"
+        id="results"
+        tabindex="-1"
+        aria-label="Prompts"
+        data-i18n-aria-label="results.label"
+      ></ol>
+      <div class="empty" id="empty" hidden>
+        <p id="empty-message"></p>
+        <button class="button" id="empty-clear" type="button" data-i18n="empty.clear">
+          Clear search and filters
+        </button>
+      </div>
+      <noscript>
+        <p class="status">This gallery needs JavaScript to search and browse prompts.</p>
+      </noscript>
+    </main>
+
+    <footer class="site-footer" id="footer"></footer>
+
+    <dialog class="detail" id="detail" aria-labelledby="detail-title" tabindex="-1">
+      <div class="detail-shell">
+        <header class="detail-bar">
+          <button
+            class="icon-button"
+            id="detail-prev"
+            type="button"
+            data-action="prev"
+            aria-label="Previous prompt"
+            data-i18n-aria-label="detail.previous"
+            title="Previous prompt (K)"
+            data-i18n-title="detail.previous"
+            data-shortcut="K"
+          >
+            <svg class="icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <span class="detail-position" id="detail-position" dir="ltr"></span>
+          <button
+            class="icon-button"
+            id="detail-next"
+            type="button"
+            data-action="next"
+            aria-label="Next prompt"
+            data-i18n-aria-label="detail.next"
+            title="Next prompt (J)"
+            data-i18n-title="detail.next"
+            data-shortcut="J"
+          >
+            <svg class="icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <span class="spacer"></span>
+          <a
+            class="coffee-link"
+            id="detail-coffee"
+            href="#/"
+            target="_blank"
+            rel="noopener"
+            aria-label="Buy me a coffee"
+            data-i18n-aria-label="action.coffee"
+            title="Buy me a coffee"
+            data-i18n-title="action.coffee"
+            hidden
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+              <path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16" />
+              <path d="M8 2.5V5M12 2.5V5M4 21h12" />
+            </svg>
+            <span class="coffee-label" data-i18n="action.coffee">Buy me a coffee</span>
+          </a>
+          <button
+            class="icon-button favorite-button"
+            id="detail-favorite"
+            type="button"
+            data-action="favorite"
+            aria-pressed="false"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 20.5C9 18.5 3 14 3 8.8 3 6 5 4 7.6 4c1.8 0 3.3 1 4.4 2.6C13.1 5 14.6 4 16.4 4 19 4 21 6 21 8.8c0 5.2-6 9.7-9 11.7z"
+              />
+            </svg>
+          </button>
+          <button
+            class="icon-button"
+            type="button"
+            data-action="close"
+            aria-label="Close"
+            data-i18n-aria-label="detail.close"
+            title="Close (Esc)"
+            data-i18n-title="detail.close"
+            data-shortcut="Esc"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="detail-body">
+          <section class="viewer" aria-label="Images" data-i18n-aria-label="viewer.label">
+            <div class="viewer-stage" id="viewer-stage">
+              <img id="viewer-image" alt="" />
+              <p class="viewer-empty" id="viewer-empty" data-i18n="viewer.empty" hidden>
+                No image yet
+              </p>
+              <button
+                class="viewer-nav viewer-prev"
+                id="viewer-prev"
+                type="button"
+                data-action="prev-image"
+                aria-label="Previous image"
+                data-i18n-aria-label="viewer.previous"
+              >
+                <svg class="icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                class="viewer-nav viewer-next"
+                id="viewer-next"
+                type="button"
+                data-action="next-image"
+                aria-label="Next image"
+                data-i18n-aria-label="viewer.next"
+              >
+                <svg class="icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+              <span class="viewer-counter" id="viewer-counter" dir="ltr"></span>
+            </div>
+            <div
+              class="viewer-strip"
+              id="viewer-strip"
+              aria-label="All images"
+              data-i18n-aria-label="viewer.thumbnails"
+              hidden
+            ></div>
+            <div class="viewer-footer">
+              <span class="viewer-caption" id="viewer-caption"></span>
+              <a class="link-button" id="viewer-original" href="#/" target="_blank" rel="noopener">
+                <span data-i18n="viewer.original">Open original</span>
+                <svg class="icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"
+                  />
+                </svg>
+              </a>
+            </div>
+          </section>
+
+          <article class="info" id="detail-info">
+            <div class="info-meta" id="info-meta"></div>
+            <h2 class="info-title" id="detail-title" dir="auto"></h2>
+            <ul class="tag-list" id="info-tags"></ul>
+            <p class="notes" id="info-notes" dir="auto" hidden></p>
+            <section class="prompt" aria-labelledby="prompt-heading">
+              <div class="prompt-header">
+                <h3 id="prompt-heading" data-i18n="prompt.heading">Prompt</h3>
+                <span class="prompt-chars" id="prompt-chars"></span>
+                <button
+                  class="button primary"
+                  type="button"
+                  data-action="copy"
+                  title="Copy prompt (C)"
+                  data-i18n-title="prompt.copy"
+                  data-shortcut="C"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 11a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"
+                    />
+                  </svg>
+                  <span data-i18n="prompt.copy">Copy prompt</span>
+                </button>
+              </div>
+              <div class="prompt-text" id="prompt-text" dir="auto"></div>
+            </section>
+            <div class="info-actions">
+              <button class="button" id="share-button" type="button" data-action="share"></button>
+              <a class="button" id="source-link" href="#/" target="_blank" rel="noopener" hidden>
+                <span data-i18n="action.github">View on GitHub</span>
+              </a>
+              <a
+                class="button"
+                id="attribution-link"
+                href="#/"
+                target="_blank"
+                rel="noopener"
+                hidden
+              >
+                <span data-i18n="action.source">Prompt source</span>
+              </a>
+            </div>
+            <section class="comments" id="comments" aria-labelledby="comments-heading" hidden>
+              <h3 id="comments-heading" data-i18n="comments.heading">Comments</h3>
+              <p class="comments-status" id="comments-status" role="status" hidden></p>
+              <div id="disqus_thread"></div>
+            </section>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="help" id="help" aria-labelledby="help-title">
+      <form method="dialog">
+        <h2 id="help-title" data-i18n="help.title">Keyboard shortcuts</h2>
+        <dl class="shortcuts">
+          <dt><kbd>/</kbd></dt>
+          <dd data-i18n="help.search">Focus the search box</dd>
+          <dt><kbd>Esc</kbd></dt>
+          <dd data-i18n="help.escape">Clear the search or close a dialog</dd>
+          <dt><kbd id="help-key-previous">←</kbd> <kbd id="help-key-next">→</kbd></dt>
+          <dd data-i18n="help.arrows">Previous / next image, continuing to the next prompt</dd>
+          <dt><kbd>K</kbd> <kbd>J</kbd></dt>
+          <dd data-i18n="help.prompts">Previous / next prompt</dd>
+          <dt><kbd>C</kbd></dt>
+          <dd data-i18n="help.copy">Copy the open prompt</dd>
+          <dt><kbd>F</kbd></dt>
+          <dd data-i18n="help.favorite">Add or remove the open prompt from your favorites</dd>
+          <dt><kbd>R</kbd></dt>
+          <dd data-i18n="help.random">Open a random prompt</dd>
+          <dt><kbd>?</kbd></dt>
+          <dd data-i18n="help.help">Show this help</dd>
+        </dl>
+        <h2 data-i18n="help.tips">Search tips</h2>
+        <ul class="tips" id="help-tips"></ul>
+        <button class="button primary" value="close" data-i18n="detail.close">Close</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+  </body>
+</html>

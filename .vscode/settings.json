@@ -1,0 +1,12 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["/content/*/_category.json"],
+      "url": "./schema/category.schema.json"
+    },
+    {
+      "fileMatch": ["/content/*/*.json", "!/content/*/_category.json"],
+      "url": "./schema/prompt.schema.json"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+name: Coverage comment
+
+# CI cannot comment on pull requests from forks: their token is read-only. This workflow runs
+# after CI with the base repository's permissions and posts the coverage report CI uploaded.
+# It never checks out or runs code from the pull request; the report is only read as data.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  comment:
+    name: Comment the coverage report
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name != github.repository &&
+      github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # download the artifact of the CI run
+      contents: read
+      pull-requests: write
+    steps:
+      # The default branch, for the coverage thresholds in vitest.config.mjs.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download the coverage report
+        id: download
+        continue-on-error: true # CI uploads no report when it failed before the tests ran
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+          path: coverage
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Comment on the pull request
+        if: steps.download.outcome == 'success'
+        uses: davelosert/vitest-coverage-report-action@v2

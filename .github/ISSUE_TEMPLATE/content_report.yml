@@ -1,0 +1,34 @@
+name: Report a prompt or image
+description: A prompt or image breaks the content guidelines, or is missing credit.
+labels: [content]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep the collection appropriate. The rules are in the [content guidelines](https://github.com/doctorlai/prompts/blob/main/CONTRIBUTING.md#content-guidelines).
+        If the image shows you or someone you know, you may prefer to contact the maintainer privately through [GitHub](https://github.com/doctorlai) instead of describing it here.
+  - type: input
+    id: url
+    attributes:
+      label: Prompt address
+      description: Open the prompt on the site and copy the address, or link the file on GitHub.
+      placeholder: https://doctorlai.github.io/prompts/#/prompt/girl/03
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - Shows a real, identifiable person
+        - Not clearly an adult
+        - Nudity, explicit, violent or hateful content
+        - Missing or wrong credit
+        - Image does not match the prompt
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
