@@ -61,6 +61,7 @@
   "comments.loading": "正在載入留言…",
   "comments.error": "無法載入留言。可能是內容阻擋器封鎖了 Disqus。",
   "comments.count": "{count} 則留言",
+  "related.heading": "相似的提示詞",
   "toast.promptCopied": "已將提示詞複製到剪貼簿",
   "toast.linkCopied": "已將連結複製到剪貼簿",
   "toast.copyFailed": "複製失敗，請手動選取文字並複製。",

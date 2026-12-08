@@ -61,6 +61,7 @@
   "comments.loading": "মন্তব্য লোড হচ্ছে…",
   "comments.error": "মন্তব্য লোড করা যায়নি। হয়তো কোনো কনটেন্ট ব্লকার Disqus আটকে দিচ্ছে।",
   "comments.count": "{count}টি মন্তব্য",
+  "related.heading": "এমন আরও প্রম্পট",
   "toast.promptCopied": "প্রম্পট ক্লিপবোর্ডে কপি হয়েছে",
   "toast.linkCopied": "লিংক ক্লিপবোর্ডে কপি হয়েছে",
   "toast.copyFailed": "কপি করা যায়নি। লেখাটি নির্বাচন করে নিজে কপি করুন।",

@@ -1,0 +1,258 @@
+// @vitest-environment happy-dom
+// @vitest-environment-options {"settings":{"handleDisabledFileLoadingAsSuccess":true}}
+import assert from 'node:assert/strict';
+import { describe, it, vi } from 'vitest';
+import {
+  markup,
+  renderFeed,
+  renderHomeHead,
+  renderManifest,
+  renderPromptPage,
+  renderSitemap,
+  summarize,
+} from '../../scripts/lib/pages.mjs';
+
+const image = (name) => ({
+  file: `${name}.png`,
+  label: '1',
+  width: 900,
+  height: 1200,
+  bytes: 1,
+  src: `media/girl/${name}.png`,
+  thumb: { src: `media/thumbs/${name}.webp`, width: 600, height: 800 },
+  display: { src: `media/display/${name}.webp`, width: 900, height: 1200 },
+});
+
+const prompt = (id, extra = {}) => ({
+  id,
+  category: 'girl',
+  slug: id.split('/')[1],
+  title: `Title of ${id}`,
+  text: 'Line one\nLine <two> & "three"',
+  tags: ['night'],
+  notes: null,
+  model: null,
+  source: null,
+  language: 'en',
+  aspectRatio: '3:4',
+  added: '2026-01-02T03:04:05.000Z',
+  path: `content/${id}.txt`,
+  images: [image(id.replace('/', '-'))],
+  ...extra,
+});
+
+const SITE = {
+  title: 'Prompts',
+  description: 'All the prompts',
+  url: 'https://example.com/prompts/',
+  repository: 'https://github.com/o/r',
+  branch: 'main',
+  buyMeACoffee: 'https://buymeacoffee.com/x',
+  disqus: '',
+};
+
+const indexOf = (prompts, site = {}) => ({
+  site: { ...SITE, ...site },
+  build: { version: '2026-01-03', commit: 'abc1234', sha: 'abc1234def' },
+  categories: [{ id: 'girl', title: 'Girl', description: '', count: prompts.length }],
+  prompts,
+});
+
+const CARD = { src: 'media/cards/girl-01.jpg', width: 1200, height: 630 };
+const parse = (text, type = 'text/html') => new DOMParser().parseFromString(text, type);
+const meta = (document, property) =>
+  document.querySelector(`meta[property="${property}"], meta[name="${property}"]`)?.content;
+
+describe('markup', () => {
+  it('escapes every value except nested markup', () => {
+    const name = '<b>"Tom" & \'Jerry\'</b>';
+    const list = ['a', null, false, markup`<i>${'<x>'}</i>`];
+    assert.equal(
+      markup`<p title="${name}">${list}</p>`.text,
+      '<p title="&lt;b&gt;&quot;Tom&quot; &amp; &#39;Jerry&#39;&lt;/b&gt;">a<i>&lt;x&gt;</i></p>',
+    );
+  });
+
+  it('summarizes text on one line', () => {
+    assert.equal(summarize('  one\n\ntwo  '), 'one two');
+    assert.equal(summarize('😀'.repeat(200), 5), '😀😀😀😀…');
+  });
+});
+
+describe('renderPromptPage', () => {
+  const first = prompt('girl/01', { tags: ['night', 'kitchen'], notes: 'Fill in 【name】.' });
+  const second = prompt('girl/02');
+  const third = prompt('girl/03');
+  const page = (options = {}) =>
+    parse(
+      renderPromptPage({
+        prompt: first,
+        index: indexOf([first, second, third]),
+        assetsDir: 'assets/abc123',
+        previous: second,
+        next: third,
+        related: [third],
+        card: CARD,
+        ...options,
+      }),
+    );
+
+  it('shows the prompt and links back to the gallery', () => {
+    const document = page();
+    assert.equal(document.title, 'Title of girl/01 · Prompts');
+    assert.equal(document.querySelector('h1').textContent, first.title);
+    assert.equal(document.querySelector('#prompt-text').textContent, first.text);
+    assert.equal(document.querySelector('.notes').textContent, first.notes);
+    const href = (selector) => document.querySelector(selector).getAttribute('href');
+    assert.equal(href('link[rel="stylesheet"]'), '../../../assets/abc123/styles.css');
+    assert.equal(href('.header-inner .button'), '../../../#/prompt/girl/01');
+    assert.equal(href('.tag-link'), '../../../#/?tags=night');
+    assert.equal(href('a[rel="prev"]'), '../../../p/girl/02/');
+    assert.equal(href('a[rel="next"]'), '../../../p/girl/03/');
+    assert.equal(href('.related-link'), '../../../p/girl/03/');
+    assert.equal(
+      document.querySelector('.prompt-article-images img').getAttribute('src'),
+      '../../../media/display/girl-01.webp',
+    );
+    // The head script forwards "#open" links to the prompt in the gallery.
+    const forward = (hash) => {
+      const replace = vi.fn();
+      new Function('location', document.querySelector('head script').textContent)({
+        hash,
+        replace,
+      });
+      return replace.mock.calls.map(([url]) => url);
+    };
+    assert.deepEqual(forward('#open'), ['../../../#/prompt/girl/01']);
+    assert.deepEqual(forward('#open?image=2'), ['../../../#/prompt/girl/01?image=2']);
+    assert.deepEqual(forward(''), []);
+    assert.deepEqual(forward('#opened'), []);
+  });
+
+  it('has link-preview tags and structured data with absolute addresses', () => {
+    const document = page();
+    const url = 'https://example.com/prompts/p/girl/01/';
+    assert.equal(document.querySelector('link[rel="canonical"]').getAttribute('href'), url);
+    assert.equal(meta(document, 'og:url'), url);
+    assert.equal(meta(document, 'og:image'), 'https://example.com/prompts/media/cards/girl-01.jpg');
+    assert.equal(meta(document, 'twitter:card'), 'summary_large_image');
+    assert.equal(meta(document, 'description'), 'Line one Line <two> & "three"');
+    const data = JSON.parse(
+      document.querySelector('script[type="application/ld+json"]').textContent,
+    );
+    assert.deepEqual(
+      [data['@type'], data.name, data.url, data.text],
+      ['CreativeWork', first.title, url, first.text],
+    );
+  });
+
+  it('cannot be broken by prompt content', () => {
+    const evil = prompt('girl/evil', {
+      title: '<img src=x onerror="alert(1)">',
+      text: '</script><script>alert(2)</script>',
+      tags: ['"><b>tag'],
+    });
+    const document = parse(
+      renderPromptPage({ prompt: evil, index: indexOf([evil]), assetsDir: 'assets/x', card: CARD }),
+    );
+    assert.equal(document.querySelectorAll('img[onerror], b').length, 0);
+    assert.equal(document.querySelector('h1').textContent, evil.title);
+    assert.equal(document.querySelector('#prompt-text').textContent, evil.text);
+    const data = document.querySelector('script[type="application/ld+json"]').textContent;
+    assert.equal(JSON.parse(data).text, evil.text);
+    assert.doesNotMatch(data, /<\/script/i);
+  });
+
+  it('leaves out absolute addresses without a site address', () => {
+    const document = parse(
+      renderPromptPage({
+        prompt: first,
+        index: indexOf([first], { url: '', repository: '' }),
+        assetsDir: 'assets/x',
+        card: CARD,
+      }),
+    );
+    assert.equal(document.querySelector('link[rel="canonical"]'), null);
+    assert.equal(meta(document, 'og:image'), undefined);
+    assert.equal(meta(document, 'twitter:card'), 'summary');
+    assert.equal(document.querySelector('script[type="application/ld+json"]'), null);
+    assert.equal(document.querySelector('a[href*="github.com"]'), null);
+  });
+});
+
+describe('renderHomeHead', () => {
+  it('describes the gallery for link previews', () => {
+    const document = parse(`<head>${renderHomeHead({ site: SITE, card: CARD })}</head>`);
+    assert.equal(meta(document, 'og:url'), SITE.url);
+    assert.equal(meta(document, 'og:image'), 'https://example.com/prompts/media/cards/girl-01.jpg');
+    const feed = document.querySelector('link[type="application/atom+xml"]');
+    assert.equal(feed.getAttribute('href'), 'https://example.com/prompts/feed.xml');
+    const bare = parse(
+      `<head>${renderHomeHead({ site: { ...SITE, url: '' }, card: CARD })}</head>`,
+    );
+    assert.equal(meta(bare, 'og:image'), undefined);
+    assert.equal(bare.querySelector('link[type="application/atom+xml"]'), null);
+  });
+});
+
+describe('renderSitemap', () => {
+  it('lists the gallery and every prompt page', () => {
+    const prompts = [prompt('girl/01'), prompt('girl/深夜 & co')];
+    const xml = renderSitemap({ site: SITE, prompts });
+    const locations = [...parse(xml, 'application/xml').querySelectorAll('loc')];
+    assert.deepEqual(
+      locations.map((loc) => loc.textContent),
+      [
+        'https://example.com/prompts/',
+        'https://example.com/prompts/p/girl/01/',
+        'https://example.com/prompts/p/girl/%E6%B7%B1%E5%A4%9C%20%26%20co/',
+      ],
+    );
+    assert.match(xml, /<lastmod>2026-01-02<\/lastmod>/);
+  });
+});
+
+describe('renderFeed', () => {
+  it('lists the newest prompts with their image and text', () => {
+    const prompts = [
+      prompt('girl/old', { added: '2025-01-01T00:00:00.000Z' }),
+      prompt('girl/new', { added: '2026-06-01T00:00:00.000Z', tags: ['a', 'b'] }),
+      prompt('girl/mid', { added: '2026-01-01T00:00:00.000Z', images: [] }),
+    ];
+    const xml = renderFeed({ site: SITE, prompts, limit: 2 });
+    const feed = parse(xml, 'application/xml');
+    const entries = [...feed.querySelectorAll('entry')];
+    assert.deepEqual(
+      entries.map((entry) => entry.querySelector('id').textContent),
+      ['https://example.com/prompts/p/girl/new/', 'https://example.com/prompts/p/girl/mid/'],
+    );
+    assert.equal(feed.querySelector('updated').textContent, '2026-06-01T00:00:00.000Z');
+    assert.deepEqual(
+      [...entries[0].querySelectorAll('category')].map((category) => category.getAttribute('term')),
+      ['a', 'b'],
+    );
+    const content = parse(entries[0].querySelector('content').textContent);
+    assert.equal(
+      content.querySelector('img').getAttribute('src'),
+      'https://example.com/prompts/media/display/girl-new.webp',
+    );
+    assert.equal(content.querySelectorAll('br').length, 1);
+    assert.equal(content.body.textContent, 'Line oneLine <two> & "three"');
+  });
+});
+
+describe('renderManifest', () => {
+  it('describes an installable app', () => {
+    const manifest = JSON.parse(
+      renderManifest({ site: { ...SITE, title: 'A very long gallery name' } }),
+    );
+    assert.equal(manifest.name, 'A very long gallery name');
+    assert.equal(manifest.short_name, 'A very long ');
+    assert.deepEqual(
+      [manifest.start_url, manifest.scope, manifest.display],
+      ['./', './', 'standalone'],
+    );
+    const sizes = manifest.icons.map((icon) => `${icon.sizes} ${icon.purpose ?? 'any'}`);
+    assert.deepEqual(sizes, ['192x192 any', '512x512 any', '512x512 maskable', 'any any']);
+  });
+});

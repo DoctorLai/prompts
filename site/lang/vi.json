@@ -61,6 +61,7 @@
   "comments.loading": "Đang tải bình luận…",
   "comments.error": "Không thể tải bình luận. Có thể trình chặn nội dung đang chặn Disqus.",
   "comments.count": "{count} bình luận",
+  "related.heading": "Prompt tương tự",
   "toast.promptCopied": "Đã sao chép prompt vào bảng nhớ tạm",
   "toast.linkCopied": "Đã sao chép liên kết vào bảng nhớ tạm",
   "toast.copyFailed": "Sao chép không thành công. Hãy chọn văn bản và sao chép thủ công.",

@@ -97,5 +97,35 @@ export function createCatalog(index) {
     };
   }
 
-  return { entries, byId: entriesById, normalize, search };
+  /**
+   * The prompts most similar to `id`: by shared tags (relative to all their tags), then the same
+   * category, then the newest. Prompts without a shared tag are left out.
+   * @param {string} id
+   * @param {number} [limit]
+   */
+  function related(id, limit = 6) {
+    const entry = entriesById.get(id);
+    if (!entry) return [];
+    const tags = new Set(entry.prompt.tags);
+    const matches = [];
+    for (const other of entries) {
+      if (other === entry) continue;
+      const shared = other.prompt.tags.filter((tag) => tags.has(tag)).length;
+      if (shared === 0) continue;
+      matches.push({
+        entry: other,
+        similarity: shared / new Set([...tags, ...other.prompt.tags]).size,
+        sameCategory: other.prompt.category === entry.prompt.category ? 1 : 0,
+      });
+    }
+    matches.sort(
+      (a, b) =>
+        b.similarity - a.similarity ||
+        b.sameCategory - a.sameCategory ||
+        newestFirst(a.entry, b.entry),
+    );
+    return matches.slice(0, limit).map((match) => match.entry);
+  }
+
+  return { entries, byId: entriesById, normalize, search, related };
 }

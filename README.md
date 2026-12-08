@@ -29,35 +29,72 @@
 
 A searchable, multilingual gallery of AI image-generation prompts and the images they produced.
 Everything is static: the prompts and images live in this repository, a build script indexes them
-into a JSON file, and a small framework-free web page lets you search, filter and browse them. No
+into a JSON file, and a small framework-free web app lets you search, filter and browse them. No
 server and no account needed; comments are hosted by [Disqus](https://disqus.com/).
 
 **Live site:** <https://doctorlai.github.io/prompts/>
 
+<p align="center">
+  <img src="docs/images/gallery.webp" width="76%" alt="The gallery in the dark theme: the search box, language and tag filters, and cards with each prompt's image, title, the start of the prompt and its tags" />
+  <img src="docs/images/prompt-mobile.webp" width="22%" alt="A prompt opened on a phone: its image, the category, language, aspect ratio and date, the title and the tags" />
+</p>
+
+## Contents
+
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Adding a prompt](#adding-a-prompt)
+- [Searching and keyboard shortcuts](#searching-and-keyboard-shortcuts)
+- [Languages](#languages)
+- [Sharing, search engines and feeds](#sharing-search-engines-and-feeds)
+- [Scripts](#scripts)
+- [Continuous integration and deployment](#continuous-integration-and-deployment)
+- [Site settings](#site-settings)
+- [How it works](#how-it-works)
+- [Contributing and support](#contributing-and-support)
+- [License](#license)
+
 ## Features
 
-- **Gallery** of every prompt with its cover image, title, a snippet, language and tags.
+**Find prompts**
+
 - **Instant search** across titles, tags and prompt text, with highlighted matches. All words
   must match, `"quoted phrases"` stay together and `-word` excludes. Traditional and Simplified
   Chinese match each other (`寫實` finds `写实`); letter case and full-width characters are
   ignored.
-- **Filters** by category, language and tags (live counts), and sorting by relevance, newest,
-  oldest or title.
-- **Detail view** with an image viewer for all variants, the full prompt with one-click **Copy**,
+- **Filters** by category, language and tags (with live counts), and sorting by relevance,
+  newest, oldest or title.
+- **Prompt view** with an image viewer for all variants, the full prompt with one-click **Copy**,
   usage notes, metadata, and links to the original image and the source file on GitHub.
+- **More like this**: prompts that share tags with the one you are looking at.
+- **Random prompt** for inspiration (button or `R`).
+
+**Share and discuss**
+
+- **A page for every prompt**: links shared in chat apps and social networks show the image, the
+  title and the start of the prompt, and search engines can find every prompt
+  ([details](#sharing-search-engines-and-feeds)).
+- **Share** through your device's share sheet, or copy a link where there is none. The link opens
+  the same prompt and image in the gallery.
 - **Comments** on every prompt with [Disqus](https://disqus.com/). The thread loads when you scroll
   to it and follows the interface language and theme, and the cards show how many comments each
   prompt has.
+- **Feed** of the newest prompts for feed readers.
+
+**Make it yours**
+
 - **Favorites**: save prompts with ♡ and show only your favorites. They are stored in your browser
   and stay in sync between open tabs.
-- **Random prompt** for inspiration (button or `R`), and **Share** through your device's share
-  sheet, or a copied link where there is none.
 - **25 interface languages**, including right-to-left layouts for Arabic, Persian and Hebrew. The
   site picks your browser's language and remembers your choice ([details](#languages)).
 - **Light, dark or automatic theme**, following your system until you choose; links are yellow in
   dark mode.
+- **Installable** as an app on phones and computers, with its own icon and window.
 - **Keyboard navigation** (`/` `←` `→` `J` `K` `C` `F` `R` `Esc` `?`) and deep links for every
-  view: URLs are shareable and the browser back button works.
+  view: addresses can be bookmarked and shared, and the back button works.
+
+**Under the hood**
+
 - **Fast**: small WebP thumbnails and display-size images are generated at build time; the large
   originals are only downloaded on request.
 - **Validated content**: every build checks the files, problems show up as annotations in GitHub,
@@ -80,27 +117,6 @@ browser to see the result).
 
 > Opening `dist/index.html` directly from disk does not work: browsers block `file://` pages from
 > loading the JSON index. Always use `npm start` (or any static web server).
-
-## Repository layout
-
-```text
-content/                   Prompts and images: the source of truth
-  girl/                    One folder per category
-    01.txt                 Prompt text
-    01.png                 Its image(s)
-    01.json                Optional metadata (title, tags, notes, …)
-site/                      The web app: plain HTML, CSS and ES modules (no framework)
-  lang/                    Interface translations, one JSON file per language
-scripts/                   build.mjs (content → dist/), serve.mjs, dev.mjs, badges.mjs and lib/
-schema/                    JSON Schemas for the metadata files
-tests/unit/                Unit, build and translation tests (Vitest)
-tests/e2e/                 Browser tests (Playwright)
-site.config.json           Site settings: title, address, links and comments
-.github/workflows/         CI, coverage comments, deployment and badges
-```
-
-`dist/` (the built site), `.cache/` (generated images) and `coverage/` are created by the build
-and tests, and ignored by git.
 
 ## Adding a prompt
 
@@ -153,69 +169,6 @@ automatically. A category can have a display name and description in
 
 Aspect ratios mentioned in the prompt text (such as `9:16` or `4：5`) are detected and shown.
 
-## How it works
-
-`npm run build` turns `content/` into a static site in `dist/`:
-
-1. **Scan and validate.** Pair images with prompts and check the metadata. Errors (such as
-   invalid JSON or an unknown field) stop the build; warnings (such as a prompt without images
-   yet) are reported but do not.
-2. **Describe.** Detect the language and aspect ratio, and read each prompt's "added" date from
-   git history.
-3. **Optimize images** with [sharp](https://sharp.pixelplumbing.com/): 600×800 WebP thumbnails
-   cropped around the most interesting region, and display images of at most 1600 px. They are
-   cached in `.cache/`, so rebuilds are fast.
-4. **Write the index** `dist/data/index.json`, the single file the web app loads, and copy the
-   app into `dist/` (its scripts go into a content-hashed folder so browsers never mix versions).
-   The index also records the version shown in the footer: the date and hash of the commit that
-   was built.
-
-```jsonc
-{
-  "version": 1,
-  "generatedAt": "2026-12-08T10:00:00.000Z",
-  "build": { "version": "2026-12-08", "commit": "054ffe1", "sha": "054ffe1…" }, // footer "Version"
-  "site": {
-    "title": "Prompts",
-    "repository": "https://github.com/doctorlai/prompts",
-    "branch": "main",
-  },
-  "categories": [{ "id": "girl", "title": "Girl", "description": "", "count": 16 }],
-  "tags": [{ "id": "candid", "count": 10 } /* … */],
-  "languages": [{ "id": "zh-Hans", "count": 11 } /* … */],
-  "search": { "t2s": ["寫實…", "写实…"] }, // Traditional → Simplified pairs used by search
-  "prompts": [
-    {
-      "id": "girl/12",
-      "title": "Vintage apartment photo series (six poses)",
-      "text": "成年东亚女性，…",
-      "tags": ["series", "fashion" /* … */],
-      "notes": "Append one of the six pose descriptions …",
-      "language": "zh-Hans",
-      "aspectRatio": null,
-      "added": "2026-09-10T08:42:27.000Z",
-      "path": "content/girl/12.txt",
-      "images": [
-        {
-          "file": "12-1.jpg",
-          "label": "1",
-          "width": 1122,
-          "height": 1402,
-          "bytes": 119839,
-          "src": "media/girl/12-1.jpg",
-          "thumb": { "src": "media/thumbs/….webp", "width": 600, "height": 800 },
-          "display": { "src": "media/display/….webp", "width": 1122, "height": 1402 },
-        },
-      ],
-    },
-  ],
-}
-```
-
-The web app keeps all of its state in the URL hash (`#/?q=kitchen&tags=night` or
-`#/prompt/girl/12?image=3`), so it needs no server-side routing and works on any static host,
-under any sub-path.
-
 ## Searching and keyboard shortcuts
 
 | Search             | Finds prompts that…               |
@@ -252,6 +205,28 @@ Each language is one file in [`site/lang/`](site/lang), with the same keys as
 [`en.json`](site/lang/en.json). Tests check that every file is complete, keeps the placeholders
 and uses the right plural forms. Improving a translation or adding a language is a small pull
 request: see [Translating the interface](CONTRIBUTING.md#translating-the-interface).
+
+## Sharing, search engines and feeds
+
+Besides the app, the build writes a page for every prompt at `p/<category>/<name>/`, for example
+<https://doctorlai.github.io/prompts/p/girl/12/>. It shows the images, the prompt and similar
+prompts without needing JavaScript, and it carries what chat apps, social networks and search
+engines look for: a 1200×630 preview image, the title and the start of the prompt, and
+structured data.
+
+- **Share** and **Copy link** in the prompt view hand out the address of that page with `#open`,
+  e.g. `…/p/girl/12/#open?image=3`. Link previews ignore the part after `#` and show the page;
+  people who open the link go straight to the prompt (and image) in the gallery.
+- **[`sitemap.xml`](https://doctorlai.github.io/prompts/sitemap.xml)** lists the gallery and every
+  prompt page. To get the prompts into Google sooner, add the site to
+  [Google Search Console](https://search.google.com/search-console) and submit the sitemap there.
+  (A `robots.txt` cannot point to it: that file only works at the root of `doctorlai.github.io`,
+  which this project site does not control.)
+- **[`feed.xml`](https://doctorlai.github.io/prompts/feed.xml)** is an Atom feed of the 50 newest
+  prompts, each with its first image, for feed readers.
+
+The sitemap, the feed and the absolute addresses in link previews need the site's public address,
+`url` in [`site.config.json`](#site-settings); without it they are left out.
 
 ## Scripts
 
@@ -291,7 +266,7 @@ request: see [Translating the interface](CONTRIBUTING.md#translating-the-interfa
 3. **Settings → Code security → Private vulnerability reporting:** enable it, so that
    [security reports](SECURITY.md) can be sent privately.
 4. **Settings → General → Features → Sponsorships** (optional): shows a **Sponsor** button on the
-   repository page, linking to Buy Me a Coffee as set in [`FUNDING.yml`](.github/FUNDING.yml).
+   repository page with the links in [`FUNDING.yml`](.github/FUNDING.yml).
 
 The `badges` branch is created by the first run of the Badges workflow, and fork pull requests get
 coverage comments once `coverage-comment.yml` is on `main`.
@@ -304,21 +279,33 @@ coverage comments once `coverage-comment.yml` is on `main`.
 [`site.config.json`](site.config.json) holds the site-wide settings. The build checks them, and
 any of them can be left out:
 
-| Key            | Meaning                                                                                                                             |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `title`        | Site name, shown in the header and the browser tab.                                                                                 |
-| `description`  | Short description for search engines and link previews.                                                                             |
-| `url`          | Public address of the site, e.g. `https://doctorlai.github.io/prompts/`. Comment threads link to `<url>#!/prompt/<id>`.             |
-| `repository`   | GitHub repository, for the source links and the commit in the footer.                                                               |
-| `branch`       | Branch for the **View on GitHub** links (default `main`).                                                                           |
-| `buyMeACoffee` | Buy Me a Coffee page (`https://…`), linked in the header, the prompt view and the footer. Empty: no coffee links.                   |
-| `disqus`       | [Disqus](https://disqus.com/) shortname for the comments under each prompt and the comment counts on the cards. Empty: no comments. |
+| Key            | Meaning                                                                                                                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | Site name, shown in the header and the browser tab, and the app's name when installed.                                                                                                                                           |
+| `description`  | Short description for search engines, link previews and the feed.                                                                                                                                                                |
+| `url`          | Public address of the site, e.g. `https://doctorlai.github.io/prompts/`. Needed for link-preview images, the sitemap and the feed ([details](#sharing-search-engines-and-feeds)); comment threads link to `<url>#!/prompt/<id>`. |
+| `repository`   | GitHub repository (`https://…`), for the source links and the commit in the footer.                                                                                                                                              |
+| `branch`       | Branch for the **View on GitHub** links (default `main`).                                                                                                                                                                        |
+| `buyMeACoffee` | Buy Me a Coffee page (`https://…`), linked in the header, the prompt view and the footer. Empty: no coffee links.                                                                                                                |
+| `disqus`       | [Disqus](https://disqus.com/) shortname for the comments under each prompt and the comment counts on the cards. Empty: no comments.                                                                                              |
 
 Each prompt has its own Disqus thread, named `prompt/<id>` (for example `prompt/girl/12`), so its
 comments stay with it when the site moves. Moderate the comments in the
 [Disqus admin](https://disqus.com/admin/), and under **Settings → Advanced → Trusted Domains**
 add `doctorlai.github.io` (plus `localhost` and `127.0.0.1` to see the comments when testing) so
 that other sites cannot show them.
+
+## How it works
+
+`npm run build` turns `content/` into a static site in `dist/`. It validates the files, detects
+each prompt's language and aspect ratio, reads the "added" dates from git history, makes WebP
+thumbnails and display images (cached in `.cache/`), and writes the JSON index the app loads,
+the prompt pages, the sitemap, the feed and the app icons. The web app is plain HTML, CSS and ES
+modules without a framework. It keeps its whole state in the URL hash (`#/?q=kitchen&tags=night`
+or `#/prompt/girl/12?image=3`), so it works on any static host, under any sub-path.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the repository layout, the build steps,
+the generated files, the index format and the modules of the web app.
 
 ## Contributing and support
 

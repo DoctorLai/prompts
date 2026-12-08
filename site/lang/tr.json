@@ -61,6 +61,7 @@
   "comments.loading": "Yorumlar yükleniyor…",
   "comments.error": "Yorumlar yüklenemedi. Bir içerik engelleyici Disqus'u engelliyor olabilir.",
   "comments.count": "{count} yorum",
+  "related.heading": "Benzer istemler",
   "toast.promptCopied": "İstem panoya kopyalandı",
   "toast.linkCopied": "Bağlantı panoya kopyalandı",
   "toast.copyFailed": "Kopyalanamadı. Metni seçip elle kopyalayın.",

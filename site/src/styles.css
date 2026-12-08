@@ -1111,7 +1111,7 @@ dialog::backdrop {
   margin-bottom: 10px;
 }
 
-.prompt-header h3 {
+.prompt-header :is(h2, h3) {
   margin: 0;
   font-size: 15px;
 }
@@ -1155,6 +1155,138 @@ dialog::backdrop {
   margin: 0 0 12px;
   color: var(--muted);
   font-size: 13.5px;
+}
+
+/* "More like this": prompts sharing tags with the open one. */
+.related {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.related :is(h2, h3) {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.related-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-link {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.related-link:hover {
+  text-decoration: none;
+}
+
+.related-link img,
+.related-placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-small);
+  background: var(--surface-2);
+  transition: opacity 0.15s;
+}
+
+.related-link:hover img {
+  opacity: 0.85;
+}
+
+.related-title {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.related-link:hover .related-title {
+  text-decoration: underline;
+}
+
+/* ---------- Prompt pages (p/<category>/<slug>/) ---------- */
+.prompt-page .site-header .button {
+  flex: none;
+}
+
+.prompt-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.prompt-article-images {
+  display: grid;
+  gap: 14px;
+}
+
+.prompt-article-images img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.prompt-article-empty {
+  display: grid;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.prompt-article .info-meta {
+  margin: 0;
+}
+
+.prompt-article .info-title {
+  font-size: 28px;
+}
+
+.prompt-related .related-list {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.prompt-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.prompt-pager .button {
+  max-width: 100%;
+}
+
+.prompt-pager .pager-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prompt-pager [rel='prev'] {
+  justify-self: start;
+}
+
+.prompt-pager [rel='next'] {
+  justify-self: end;
 }
 
 /* ---------- Help dialog ---------- */
@@ -1254,6 +1386,15 @@ dialog::backdrop {
   .info {
     overflow: visible;
     padding: 18px 18px 28px;
+  }
+
+  .prompt-article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .prompt-related .related-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

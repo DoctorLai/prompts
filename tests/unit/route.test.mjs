@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
-import { defaultState, formatHash, galleryState, parseHash } from '../../site/src/route.js';
+import {
+  defaultState,
+  formatHash,
+  galleryState,
+  parseHash,
+  promptPagePath,
+} from '../../site/src/route.js';
 
 describe('route', () => {
   it('parses an empty hash to the default gallery state', () => {
@@ -38,6 +44,11 @@ describe('route', () => {
     const state = parseHash('#!/prompt/girl/%E6%B7%B1%E5%A4%9C#comment-6712');
     assert.deepEqual(state, { ...defaultState(), prompt: 'girl/深夜' });
     assert.equal(parseHash('#!/?q=night').q, 'night');
+  });
+
+  it('gives every prompt a static page address', () => {
+    assert.equal(promptPagePath('girl/01'), 'p/girl/01/');
+    assert.equal(promptPagePath('girl/深夜 #1'), 'p/girl/%E6%B7%B1%E5%A4%9C%20%231/');
   });
 
   it('galleryState drops the open prompt but keeps filters', () => {

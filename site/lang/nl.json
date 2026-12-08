@@ -64,6 +64,7 @@
   "comments.loading": "Reacties laden…",
   "comments.error": "De reacties konden niet worden geladen. Misschien blokkeert een contentblocker Disqus.",
   "comments.count": { "one": "{count} reactie", "other": "{count} reacties" },
+  "related.heading": "Vergelijkbare prompts",
   "toast.promptCopied": "Prompt gekopieerd naar het klembord",
   "toast.linkCopied": "Link gekopieerd naar het klembord",
   "toast.copyFailed": "Kopiëren mislukt. Selecteer de tekst en kopieer deze handmatig.",

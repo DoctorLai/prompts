@@ -61,6 +61,7 @@
   "comments.loading": "Carregando comentários…",
   "comments.error": "Não foi possível carregar os comentários. Um bloqueador de conteúdo pode estar bloqueando o Disqus.",
   "comments.count": { "one": "{count} comentário", "other": "{count} comentários" },
+  "related.heading": "Prompts semelhantes",
   "toast.promptCopied": "Prompt copiado para a área de transferência",
   "toast.linkCopied": "Link copiado para a área de transferência",
   "toast.copyFailed": "Falha ao copiar. Selecione o texto e copie manualmente.",

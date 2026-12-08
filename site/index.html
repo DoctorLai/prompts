@@ -8,10 +8,10 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="%TITLE%" />
-    <meta property="og:description" content="%DESCRIPTION%" />
+    <!--%HEAD%-->
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <script>
       // Apply a saved color theme before the first paint (see site/src/theme.js).
       try {
@@ -340,6 +340,7 @@
             <div
               class="viewer-strip"
               id="viewer-strip"
+              role="group"
               aria-label="All images"
               data-i18n-aria-label="viewer.thumbnails"
               hidden
@@ -400,6 +401,10 @@
                 <span data-i18n="action.source">Prompt source</span>
               </a>
             </div>
+            <section class="related" id="related" aria-labelledby="related-heading" hidden>
+              <h3 id="related-heading" data-i18n="related.heading">More like this</h3>
+              <ul class="related-list" id="related-list"></ul>
+            </section>
             <section class="comments" id="comments" aria-labelledby="comments-heading" hidden>
               <h3 id="comments-heading" data-i18n="comments.heading">Comments</h3>
               <p class="comments-status" id="comments-status" role="status" hidden></p>
@@ -433,7 +438,9 @@
         </dl>
         <h2 data-i18n="help.tips">Search tips</h2>
         <ul class="tips" id="help-tips"></ul>
-        <button class="button primary" value="close" data-i18n="detail.close">Close</button>
+        <button class="button primary" type="submit" value="close" data-i18n="detail.close">
+          Close
+        </button>
       </form>
     </dialog>
 

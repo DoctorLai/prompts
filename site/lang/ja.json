@@ -61,6 +61,7 @@
   "comments.loading": "コメントを読み込んでいます…",
   "comments.error": "コメントを読み込めませんでした。コンテンツブロッカーが Disqus をブロックしている可能性があります。",
   "comments.count": "{count} 件のコメント",
+  "related.heading": "似ているプロンプト",
   "toast.promptCopied": "プロンプトをクリップボードにコピーしました",
   "toast.linkCopied": "リンクをクリップボードにコピーしました",
   "toast.copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",

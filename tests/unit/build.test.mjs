@@ -102,6 +102,64 @@ describe('build', () => {
     await fs.access(path.join(outDir, 'lang', 'zh-TW.json'));
   });
 
+  it('writes a page with a link preview for every prompt', async () => {
+    const read = (file) => fs.readFile(path.join(outDir, file), 'utf8');
+    const sizeOf = async (src) => {
+      const { width, height } = await sharp(path.join(outDir, src)).metadata();
+      return [width, height];
+    };
+    const page = await read('p/girl/01/index.html');
+    assert.match(page, /<title>Girl #01 · Test &lt;Prompts&gt;<\/title>/);
+    assert.match(
+      page,
+      /<link rel="stylesheet" href="\.\.\/\.\.\/\.\.\/assets\/[0-9a-f]{10}\/styles\.css" \/>/,
+    );
+    // The newest prompt comes first, as in the gallery.
+    assert.match(page, /rel="prev" href="\.\.\/\.\.\/\.\.\/p\/girl\/night-kitchen\/"/);
+    const card = page.match(
+      /property="og:image" content="https:\/\/example\.com\/prompts\/(media\/cards\/[^"]+)"/,
+    )?.[1];
+    assert.ok(card, 'the page has a link preview image');
+    assert.deepEqual(await sizeOf(card), [1200, 630]);
+
+    // Without an image there is no preview image (and no "previous" page).
+    const draft = await read('p/girl/night-kitchen/index.html');
+    assert.doesNotMatch(draft, /og:image|rel="prev"/);
+    assert.match(draft, /rel="next" href="\.\.\/\.\.\/\.\.\/p\/girl\/01\/"/);
+
+    const home = await read('index.html');
+    assert.doesNotMatch(home, /%HEAD%/);
+    const collage = home.match(
+      /property="og:image" content="https:\/\/example\.com\/prompts\/(media\/cards\/[^"]+)"/,
+    )?.[1];
+    assert.ok(collage, 'the gallery has a link preview image');
+    assert.notEqual(collage, card);
+    assert.deepEqual(await sizeOf(collage), [1200, 630]);
+  });
+
+  it('writes the sitemap, the feed, the app manifest and its icons', async () => {
+    const read = (file) => fs.readFile(path.join(outDir, file), 'utf8');
+    const locations = [...(await read('sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)];
+    assert.deepEqual(
+      locations.map((match) => match[1]),
+      [
+        'https://example.com/prompts/',
+        'https://example.com/prompts/p/girl/night-kitchen/',
+        'https://example.com/prompts/p/girl/01/',
+      ],
+    );
+    assert.equal((await read('feed.xml')).match(/<entry>/g).length, 2);
+
+    const manifest = JSON.parse(await read('manifest.webmanifest'));
+    assert.equal(manifest.name, 'Test <Prompts>');
+    for (const icon of manifest.icons) {
+      const { width, height } = await sharp(path.join(outDir, icon.src)).metadata();
+      if (icon.sizes !== 'any') assert.equal(`${width}x${height}`, icon.sizes, icon.src);
+    }
+    const touch = await sharp(path.join(outDir, 'icons', 'apple-touch-icon.png')).metadata();
+    assert.deepEqual([touch.width, touch.height, touch.hasAlpha], [180, 180, false]);
+  });
+
   it('keeps the build id stable, but changes it when only a translation changes', async () => {
     const site = path.join(root, 'site-copy');
     await fs.cp(siteDir, site, { recursive: true });
@@ -142,6 +200,7 @@ describe('build', () => {
         path.join(other, 'site.config.json'),
         JSON.stringify({
           url: 'https://example.com/#/',
+          repository: 'javascript:alert(1)//',
           buyMeACoffee: 'javascript:alert(1)',
           disqus: 'evil.example/x?',
         }),
@@ -150,6 +209,7 @@ describe('build', () => {
       assert.deepEqual(
         diagnostics.errors.map(({ message, file }) => `${file}: ${message}`),
         [
+          'site.config.json: "repository" must be an https:// address',
           'site.config.json: "buyMeACoffee" must be an https:// address',
           'site.config.json: "url" must be an https:// address without "?" or "#"',
           'site.config.json: "disqus" must be a Disqus shortname: letters, digits, "-" and "_"',

@@ -61,6 +61,7 @@
   "comments.loading": "Memuat komentar…",
   "comments.error": "Komentar tidak dapat dimuat. Mungkin pemblokir konten memblokir Disqus.",
   "comments.count": "{count} komentar",
+  "related.heading": "Prompt serupa",
   "toast.promptCopied": "Prompt disalin ke papan klip",
   "toast.linkCopied": "Tautan disalin ke papan klip",
   "toast.copyFailed": "Gagal menyalin. Pilih teks lalu salin secara manual.",

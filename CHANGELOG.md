@@ -6,6 +6,34 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A page for every prompt (`p/<category>/<name>/`) that works without JavaScript, with link
+  previews for chat apps and social networks (a 1200×630 image, the title and the start of the
+  prompt) and structured data for search engines. **Share** and **Copy link** hand out its
+  address, which opens the same prompt and image in the gallery.
+- A link preview for the gallery itself: a collage of the newest prompts.
+- **More like this**: prompts that share tags with the open one, in the prompt view and on the
+  prompt pages.
+- `sitemap.xml` and an Atom feed of the newest prompts (`feed.xml`), written when `url` is set in
+  `site.config.json`.
+- A web app manifest and icons, so the site can be installed as an app.
+- `docs/ARCHITECTURE.md` on how the build and the app work, and screenshots and a table of
+  contents in the README.
+
+### Changed
+
+- `npm start` and `npm run serve` redirect folder addresses without a final `/`, like GitHub
+  Pages, and serve `.xml` and `.webmanifest` files with their content types.
+- `repository` in `site.config.json` must be an `https://` address, like the other links.
+
+### Fixed
+
+- A prompt opened after scrolling down another one no longer starts scrolled down (often at its
+  comments, which then loaded straight away). On phones, the previous and next buttons no
+  longer keep the scroll position either.
+- Screen readers announce the label of the image strip in the prompt view.
+
 ## [2026.12.8] - 2026-12-08
 
 The first release of the gallery website.

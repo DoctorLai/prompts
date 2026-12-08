@@ -123,6 +123,34 @@ test('opens a prompt and returns to the same gallery view', async ({ page, index
   await expect(card).toBeFocused();
 });
 
+test('opens the next prompt at the top after scrolling the previous one', async ({ page }) => {
+  await page.goto('./');
+  const cards = page.locator('.card-link');
+  await cards.first().click();
+  const dialog = page.locator('#detail');
+  await expect(dialog).toBeVisible();
+  // The text column scrolls on wide screens, the whole body on narrow ones.
+  const scrollTops = () =>
+    page.evaluate(() =>
+      ['.detail-body', '#detail-info'].map(
+        (selector) => document.querySelector(selector).scrollTop,
+      ),
+    );
+  await page.evaluate(() => {
+    for (const selector of ['.detail-body', '#detail-info']) {
+      const element = document.querySelector(selector);
+      element.scrollTop = element.scrollHeight;
+    }
+  });
+  expect(Math.max(...(await scrollTops())), 'scrolled down to the comments').toBeGreaterThan(0);
+
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await cards.nth(1).click();
+  await expect(dialog).toBeVisible();
+  expect(await scrollTops()).toEqual([0, 0]);
+});
+
 test('keeps a search typed just before opening a prompt', async ({ page, index }) => {
   await page.goto('./');
   const id = await page.locator('.card-link').first().getAttribute('data-id');

@@ -16,6 +16,8 @@ describe('static server', () => {
     await fs.writeFile(path.join(dir, 'index.html'), '<h1>home</h1>');
     await fs.writeFile(path.join(dir, 'app.js'), 'export {};');
     await fs.writeFile(path.join(dir, 'media', 'girl', '深夜 1.jpg'), 'jpg');
+    await fs.mkdir(path.join(dir, 'p', '深夜'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'p', '深夜', 'index.html'), '<h1>page</h1>');
     await fs.writeFile(path.join(os.tmpdir(), `${path.basename(dir)}-secret.txt`), 'secret');
     server = createStaticServer(dir);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -37,6 +39,16 @@ describe('static server', () => {
     const image = await fetch(`${base}/media/girl/${encodeURIComponent('深夜 1.jpg')}`);
     assert.equal(image.status, 200);
     assert.equal(image.headers.get('content-type'), 'image/jpeg');
+  });
+
+  it('adds the final "/" to directory addresses, like GitHub Pages', async () => {
+    const page = `${base}/p/${encodeURIComponent('深夜')}`;
+    const redirect = await fetch(`${page}?a=1`, { redirect: 'manual' });
+    assert.equal(redirect.status, 301);
+    assert.equal(redirect.headers.get('location'), `${encodeURIComponent('深夜')}/?a=1`);
+    const followed = await fetch(page);
+    assert.equal(followed.url, `${page}/`);
+    assert.equal(await followed.text(), '<h1>page</h1>');
   });
 
   it('answers 404 for missing files and rejects other methods', async () => {

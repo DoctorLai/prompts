@@ -61,6 +61,7 @@
   "comments.loading": "Caricamento dei commenti…",
   "comments.error": "Impossibile caricare i commenti. Un blocco dei contenuti potrebbe bloccare Disqus.",
   "comments.count": { "one": "{count} commento", "other": "{count} commenti" },
+  "related.heading": "Prompt simili",
   "toast.promptCopied": "Prompt copiato negli appunti",
   "toast.linkCopied": "Link copiato negli appunti",
   "toast.copyFailed": "Copia non riuscita. Seleziona il testo e copialo manualmente.",

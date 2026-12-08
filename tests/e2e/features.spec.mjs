@@ -134,16 +134,6 @@ test('opens random prompts with the button and the R key', async ({ page, isMobi
   await expect(dialog).toBeVisible();
 });
 
-test('copies a link to the open prompt', async ({ page, context, index }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(`./${promptHash(index.prompts[0].id)}`);
-  const native = await page.evaluate(() => typeof navigator.share === 'function');
-  test.skip(native, 'opens the native share sheet instead');
-  await page.getByRole('button', { name: 'Copy link' }).click();
-  await expect(page.locator('#toast')).toHaveText('Link copied to clipboard');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
-});
-
 test('shows the version and links its commit', async ({ page, index }) => {
   const { version, commit, sha } = index.build;
   await page.goto('./');

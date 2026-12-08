@@ -61,6 +61,7 @@
   "comments.loading": "Loading comments…",
   "comments.error": "Comments could not be loaded. A content blocker may be blocking Disqus.",
   "comments.count": { "one": "{count} comment", "other": "{count} comments" },
+  "related.heading": "More like this",
   "toast.promptCopied": "Prompt copied to clipboard",
   "toast.linkCopied": "Link copied to clipboard",
   "toast.copyFailed": "Copy failed. Select the text and copy it manually.",

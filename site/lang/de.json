@@ -64,6 +64,7 @@
   "comments.loading": "Kommentare werden geladen…",
   "comments.error": "Die Kommentare konnten nicht geladen werden. Möglicherweise blockiert ein Inhaltsblocker Disqus.",
   "comments.count": { "one": "{count} Kommentar", "other": "{count} Kommentare" },
+  "related.heading": "Ähnliche Prompts",
   "toast.promptCopied": "Prompt in die Zwischenablage kopiert",
   "toast.linkCopied": "Link in die Zwischenablage kopiert",
   "toast.copyFailed": "Kopieren fehlgeschlagen. Markiere den Text und kopiere ihn manuell.",

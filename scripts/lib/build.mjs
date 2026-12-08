@@ -1,17 +1,36 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createCatalog } from '../../site/src/catalog.js';
+import { defaultState } from '../../site/src/route.js';
 import { createNormalizer } from '../../site/src/search.js';
 import { loadChineseMaps, subsetForCorpus } from './chinese.mjs';
 import { naturalCompare, scanContent } from './content.mjs';
 import { Diagnostics } from './diagnostics.mjs';
 import { readGitDates, readGitVersion } from './git.mjs';
-import { createDerivatives, mapLimit, readImageInfo } from './images.mjs';
+import {
+  createAppIcons,
+  createCollage,
+  createDerivatives,
+  createSocialCard,
+  mapLimit,
+  readImageInfo,
+} from './images.mjs';
 import { defaultTitle, detectLanguage, extractAspectRatio } from './metadata.mjs';
+import {
+  escapeHtml,
+  renderFeed,
+  renderHomeHead,
+  renderManifest,
+  renderPromptPage,
+  renderSitemap,
+} from './pages.mjs';
 
 /** Bump when the shape of data/index.json changes incompatibly. */
 export const INDEX_VERSION = 1;
 const IMAGE_CONCURRENCY = 4;
+/** How many of the newest prompts make up the gallery's link preview. */
+const COLLAGE_SIZE = 5;
 const DEFAULT_CONFIG = {
   title: 'Prompts',
   description: '',
@@ -41,12 +60,6 @@ const sha256 = (...parts) => {
   return hash.digest('hex');
 };
 
-const escapeHtml = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-  );
-
 async function readConfig(root, diagnostics) {
   const file = path.join(root, 'site.config.json');
   try {
@@ -58,10 +71,12 @@ async function readConfig(root, diagnostics) {
       else diagnostics.error(`"${key}" must be a string`, 'site.config.json');
     }
     config.repository = config.repository.replace(/\/+$/, '');
-    // Used as a link on every page, so only allow web addresses (no javascript: URLs).
-    if (config.buyMeACoffee && !isHttpsUrl(config.buyMeACoffee)) {
-      diagnostics.error('"buyMeACoffee" must be an https:// address', 'site.config.json');
-      config.buyMeACoffee = '';
+    // Used as links on every page, so only allow web addresses (no javascript: URLs).
+    for (const key of ['repository', 'buyMeACoffee']) {
+      if (config[key] && !isHttpsUrl(config[key])) {
+        diagnostics.error(`"${key}" must be an https:// address`, 'site.config.json');
+        config[key] = '';
+      }
     }
     // The public address of the site: comment threads link to "<url>#!/prompt/<id>".
     if (config.url && (!isHttpsUrl(config.url) || /[?#]/.test(config.url))) {
@@ -253,7 +268,20 @@ export async function build({
   const translations = await hashFiles(path.join(siteDir, 'lang'));
   const buildId = sha256(JSON.stringify(stable), assets.hash, translations).slice(0, 12);
   await fs.writeFile(path.join(outDir, 'data', 'index.json'), JSON.stringify(index));
-  await writeHtml(siteDir, outDir, { assetsDir: assets.dir, buildId, config });
+  const covers = new Map(prompts.map((p) => [p.id, sources.get(p.id)[0]?.path]));
+  const homeCard = await publishPages(index, {
+    outDir,
+    cacheDir,
+    siteDir,
+    assetsDir: assets.dir,
+    covers,
+  });
+  await writeHtml(siteDir, outDir, {
+    assetsDir: assets.dir,
+    buildId,
+    config,
+    head: renderHomeHead({ site: config, card: homeCard }),
+  });
   return { diagnostics, stats, index };
 }
 
@@ -284,6 +312,64 @@ async function publishImage(prompt, image, { outDir, cacheDir }) {
       ? await publish(derived.display, 'display')
       : { src: originalUrl, width: derived.width, height: derived.height },
   };
+}
+
+/**
+ * Write a static page with a link preview image for every prompt, the web app manifest with its
+ * icons, and (when the site address is known) sitemap.xml and the Atom feed.
+ * @param {object} index the finished data/index.json
+ * @param {object} options
+ * @param {Map<string, string | undefined>} options.covers the first source image of each prompt
+ * @returns {Promise<{src: string, width: number, height: number} | null>} the gallery's preview
+ */
+async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, covers }) {
+  const catalog = createCatalog(index);
+  // The gallery's default order (newest first), which "previous" and "next" follow too.
+  const ordered = catalog.search(defaultState()).results.map((entry) => entry.prompt);
+  const cardsDir = path.join(outDir, 'media', 'cards');
+  await fs.mkdir(cardsDir, { recursive: true });
+  const publishCard = async (variant) => {
+    const name = path.basename(variant.file);
+    await fs.copyFile(variant.file, path.join(cardsDir, name));
+    return { src: `media/cards/${name}`, width: variant.width, height: variant.height };
+  };
+
+  await mapLimit(ordered, IMAGE_CONCURRENCY, async (prompt, i) => {
+    const cover = covers.get(prompt.id);
+    const card = cover ? await publishCard(await createSocialCard(cover, { cacheDir })) : null;
+    const page = renderPromptPage({
+      prompt,
+      index,
+      assetsDir,
+      previous: ordered[i - 1],
+      next: ordered[i + 1],
+      related: catalog.related(prompt.id).map((entry) => entry.prompt),
+      card,
+    });
+    const dir = path.join(outDir, 'p', prompt.category, prompt.slug);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'index.html'), page);
+  });
+
+  const newest = ordered
+    .map((prompt) => covers.get(prompt.id))
+    .filter(Boolean)
+    .slice(0, COLLAGE_SIZE);
+  const homeCard =
+    newest.length > 0 ? await publishCard(await createCollage(newest, { cacheDir })) : null;
+
+  const { site } = index;
+  if (site.url) {
+    await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemap({ site, prompts: ordered }));
+    await fs.writeFile(path.join(outDir, 'feed.xml'), renderFeed({ site, prompts: ordered }));
+  }
+  await fs.writeFile(path.join(outDir, 'manifest.webmanifest'), renderManifest({ site }));
+  await fs.mkdir(path.join(outDir, 'icons'), { recursive: true });
+  const icons = await createAppIcons(path.join(siteDir, 'favicon.svg'));
+  for (const [name, data] of Object.entries(icons)) {
+    await fs.writeFile(path.join(outDir, 'icons', name), data);
+  }
+  return homeCard;
 }
 
 /** Hash the names and contents of the files directly in `dir` ('' when it does not exist). */
@@ -319,12 +405,14 @@ async function publishSite(siteDir, outDir) {
   return { dir, hash };
 }
 
-async function writeHtml(siteDir, outDir, { assetsDir, buildId, config }) {
+async function writeHtml(siteDir, outDir, { assetsDir, buildId, config, head }) {
   const template = await fs.readFile(path.join(siteDir, 'index.html'), 'utf8');
   const html = template
     .replaceAll('%ASSETS%', assetsDir)
     .replaceAll('%BUILD%', buildId)
     .replaceAll('%TITLE%', escapeHtml(config.title))
-    .replaceAll('%DESCRIPTION%', escapeHtml(config.description));
+    .replaceAll('%DESCRIPTION%', escapeHtml(config.description))
+    // Last, and with a function ("$" is no replacement pattern): the text goes in unchanged.
+    .replace('<!--%HEAD%-->', () => head);
   await fs.writeFile(path.join(outDir, 'index.html'), html);
 }
