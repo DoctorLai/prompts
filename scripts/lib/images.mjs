@@ -84,6 +84,104 @@ export async function createDerivatives(file, { cacheDir }) {
   return { ...info, bytes: buffer.length, thumb, display };
 }
 
+/** Link previews in chat apps and social networks ("social cards"). */
+export const CARD = { width: 1200, height: 630, quality: 80 };
+
+const CARD_KEY = createHash('sha256')
+  .update(JSON.stringify({ CARD, version: 1 }))
+  .digest('hex')
+  .slice(0, 6);
+
+const digestOf = (...buffers) => {
+  const hash = createHash('sha256');
+  for (const buffer of buffers) hash.update(buffer);
+  return hash.digest('hex').slice(0, 16);
+};
+
+const encodeCard = (image) => image.jpeg({ quality: CARD.quality, mozjpeg: true }).toBuffer();
+
+/**
+ * Create (or reuse from `cacheDir`) the link preview of an image: the whole image over a
+ * blurred, darkened copy of itself, so portrait images fill the 1200×630 card uncropped.
+ * @param {string} file
+ * @param {{cacheDir: string}} options
+ */
+export async function createSocialCard(file, { cacheDir }) {
+  const buffer = await fs.readFile(file);
+  return cached(path.join(cacheDir, `${digestOf(buffer)}-c${CARD_KEY}.jpg`), async () => {
+    const background = await sharp(buffer)
+      .rotate()
+      .resize(CARD.width, CARD.height, { fit: 'cover' })
+      .blur(24)
+      .modulate({ brightness: 0.5 })
+      .toBuffer();
+    const image = await sharp(buffer)
+      .rotate()
+      .resize(CARD.width, CARD.height, { fit: 'inside' })
+      .toBuffer();
+    return encodeCard(sharp(background).composite([{ input: image, gravity: 'centre' }]));
+  });
+}
+
+/**
+ * Create (or reuse) a 1200×630 collage of images side by side, the home page's link preview.
+ * @param {string[]} files one or more images
+ * @param {{cacheDir: string}} options
+ */
+export async function createCollage(files, { cacheDir }) {
+  const buffers = await Promise.all(files.map((file) => fs.readFile(file)));
+  return cached(path.join(cacheDir, `${digestOf(...buffers)}-h${CARD_KEY}.jpg`), async () => {
+    const edges = buffers.map((_, i) => Math.round((i * CARD.width) / buffers.length));
+    edges.push(CARD.width);
+    const strips = await Promise.all(
+      buffers.map(async (buffer, i) => ({
+        input: await sharp(buffer)
+          .rotate()
+          .resize(edges[i + 1] - edges[i], CARD.height, {
+            fit: 'cover',
+            position: sharp.strategy.attention,
+          })
+          .toBuffer(),
+        left: edges[i],
+        top: 0,
+      })),
+    );
+    const canvas = { width: CARD.width, height: CARD.height, channels: 3, background: '#0e1013' };
+    return encodeCard(sharp({ create: canvas }).composite(strips));
+  });
+}
+
+/** The background color of site/favicon.svg, which fills the edges of the full-bleed icons. */
+const ICON_BACKGROUND = '#151a24';
+
+/**
+ * Render the icons for installing the site as an app from the SVG favicon (32×32 viewBox).
+ * Maskable icons (and iOS, which rounds the corners itself and shows transparency as black) need
+ * an opaque square with the mark inside the middle, so they are drawn on a solid background.
+ * @param {string} svgFile
+ * @returns {Promise<Record<string, Buffer>>} PNG files by name
+ */
+export async function createAppIcons(svgFile) {
+  const svg = await fs.readFile(svgFile);
+  const render = (size) =>
+    sharp(svg, { density: Math.ceil((72 * size) / 32) })
+      .resize(size, size)
+      .png()
+      .toBuffer();
+  const fullBleed = async (size) =>
+    sharp({ create: { width: size, height: size, channels: 3, background: ICON_BACKGROUND } })
+      .composite([{ input: await render(Math.round(size * 0.68)), gravity: 'centre' }])
+      .removeAlpha()
+      .png()
+      .toBuffer();
+  return {
+    'icon-192.png': await render(192),
+    'icon-512.png': await render(512),
+    'icon-maskable-512.png': await fullBleed(512),
+    'apple-touch-icon.png': await fullBleed(180),
+  };
+}
+
 /** Run `task` over `items` with at most `limit` tasks in flight; results keep input order. */
 export async function mapLimit(items, limit, task) {
   const results = new Array(items.length);

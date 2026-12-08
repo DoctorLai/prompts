@@ -61,6 +61,7 @@
   "comments.loading": "टिप्पणियाँ लोड हो रही हैं…",
   "comments.error": "टिप्पणियाँ लोड नहीं हो सकीं। हो सकता है कोई कंटेंट ब्लॉकर Disqus को रोक रहा हो।",
   "comments.count": { "one": "{count} टिप्पणी", "other": "{count} टिप्पणियाँ" },
+  "related.heading": "ऐसे और प्रॉम्प्ट",
   "toast.promptCopied": "प्रॉम्प्ट क्लिपबोर्ड पर कॉपी हो गया",
   "toast.linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया",
   "toast.copyFailed": "कॉपी नहीं हो सका। टेक्स्ट चुनें और स्वयं कॉपी करें।",

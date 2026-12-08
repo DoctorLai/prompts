@@ -85,6 +85,13 @@ export function formatHash(partial) {
   return `#${path}${query ? `?${query}` : ''}`;
 }
 
+/**
+ * The path of a prompt's static page (for search engines and link previews), relative to the
+ * site root, e.g. "p/girl/12/".
+ * @param {string} id
+ */
+export const promptPagePath = (id) => `p/${id.split('/').map(encodeURIComponent).join('/')}/`;
+
 /** The gallery part of a state (everything except the open prompt). */
 export function galleryState(state) {
   return { ...state, prompt: '', image: null };

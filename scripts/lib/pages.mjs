@@ -1,0 +1,466 @@
+/**
+ * Everything the build writes besides the gallery app: a static page for every prompt (for
+ * search engines, and for link previews in chat apps and social networks), link-preview tags for
+ * the gallery, sitemap.xml, the Atom feed and the web app manifest. All functions are pure.
+ *
+ * A prompt page lives at p/<category>/<slug>/. Opened with "#open" (the links the gallery's Share
+ * button hands out) it forwards straight to the prompt in the gallery; search engines and link
+ * previews ignore the "#", so they see the page itself.
+ */
+import { LANGUAGE_NAMES } from '../../site/src/catalog.js';
+import { formatHash, promptPagePath } from '../../site/src/route.js';
+
+/** Already-built markup, inserted as is by `markup`. */
+class SafeMarkup {
+  constructor(text) {
+    this.text = text;
+  }
+}
+
+export const escapeHtml = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+  );
+
+const render = (value) => {
+  if (value instanceof SafeMarkup) return value.text;
+  if (Array.isArray(value)) return value.map(render).join('');
+  if (value === null || value === undefined || value === false) return '';
+  return escapeHtml(value);
+};
+
+/**
+ * Template tag for HTML and XML: every interpolated value is escaped, unless it is markup built
+ * with `markup` itself. Arrays are joined; null, undefined and false insert nothing.
+ * @returns {SafeMarkup}
+ */
+export function markup(strings, ...values) {
+  let text = strings[0];
+  values.forEach((value, i) => {
+    text += render(value) + strings[i + 1];
+  });
+  return new SafeMarkup(text);
+}
+
+/** JSON for inline <script> elements ("<" escaped so the text cannot close the element). */
+const inlineJson = (value) => new SafeMarkup(JSON.stringify(value).replace(/</g, '\\u003c'));
+
+/**
+ * `text` on one line, shortened to `max` characters with "…".
+ * @param {string} text
+ */
+export function summarize(text, max = 160) {
+  const chars = [...text.replace(/\s+/g, ' ').trim()];
+  if (chars.length <= max) return chars.join('');
+  const start = chars.slice(0, max - 1).join('');
+  return `${start.trimEnd()}…`;
+}
+
+const plural = (count, noun) => `${count} ${count === 1 ? noun : `${noun}s`}`;
+const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+const newestFirst = (a, b) =>
+  Date.parse(b.added) - Date.parse(a.added) || a.id.localeCompare(b.id, 'en', { numeric: true });
+
+/** The absolute address of a site-relative path, or '' without a site address. */
+const absolute = (site, relative) => (site.url ? new URL(relative, site.url).href : '');
+
+// Same as site/index.html: apply the saved color theme before the first paint.
+const THEME_SCRIPT = new SafeMarkup(
+  "try{var t=JSON.parse(localStorage.getItem('prompts.theme'));" +
+    "if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}",
+);
+
+const BRAND_MARK = new SafeMarkup(
+  '<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 2.5l2.3 6.4 6.4 2.3-6.4 2.3-2.3 6.4-2.3-6.4-6.4-2.3 6.4-2.3z" /></svg>',
+);
+
+const COFFEE_ICON = new SafeMarkup(
+  '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />' +
+    '<path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16" /><path d="M8 2.5V5M12 2.5V5M4 21h12" /></svg>',
+);
+
+const COPY_SCRIPT = new SafeMarkup(`
+      document.getElementById('copy-prompt').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        const text = document.getElementById('prompt-text');
+        try {
+          await navigator.clipboard.writeText(text.textContent);
+          button.textContent = 'Copied';
+        } catch {
+          getSelection().selectAllChildren(text);
+          button.textContent = 'Selected: press Ctrl+C to copy';
+        }
+        setTimeout(() => (button.textContent = 'Copy prompt'), 2500);
+      });`);
+
+/** Link-preview tags shared by the gallery and the prompt pages. */
+function previewTags({ site, type, title, description, url, image, imageAlt }) {
+  return markup`
+    <meta property="og:type" content="${type}" />
+    <meta property="og:site_name" content="${site.title}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />${
+      url
+        ? markup`
+    <link rel="canonical" href="${url}" />
+    <meta property="og:url" content="${url}" />`
+        : ''
+    }${
+      image
+        ? markup`
+    <meta property="og:image" content="${image.url}" />
+    <meta property="og:image:width" content="${image.width}" />
+    <meta property="og:image:height" content="${image.height}" />
+    <meta property="og:image:alt" content="${imageAlt}" />`
+        : ''
+    }
+    <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />${
+      site.url
+        ? markup`
+    <link rel="alternate" type="application/atom+xml" title="${site.title}" href="${absolute(site, 'feed.xml')}" />`
+        : ''
+    }`;
+}
+
+/**
+ * Link-preview tags for the gallery (site/index.html).
+ * @param {{site: object, card?: {src: string, width: number, height: number} | null}} options
+ * @returns {string}
+ */
+export function renderHomeHead({ site, card }) {
+  const image = card && site.url ? { ...card, url: absolute(site, card.src) } : null;
+  return previewTags({
+    site,
+    type: 'website',
+    title: site.title,
+    description: site.description,
+    url: site.url,
+    image,
+    imageAlt: site.title,
+  }).text.trim();
+}
+
+/**
+ * The static page of one prompt.
+ * @param {object} options
+ * @param {object} options.prompt an entry of index.prompts (with published images)
+ * @param {object} options.index the whole data/index.json
+ * @param {string} options.assetsDir the hashed folder with styles.css, e.g. "assets/1a2b3c"
+ * @param {object} [options.previous] the newer prompt, if any
+ * @param {object} [options.next] the older prompt, if any
+ * @param {object[]} [options.related] similar prompts
+ * @param {{src: string, width: number, height: number} | null} [options.card] link preview
+ * @returns {string}
+ */
+export function renderPromptPage({ prompt, index, assetsDir, previous, next, related = [], card }) {
+  const { site, build } = index;
+  const path = promptPagePath(prompt.id);
+  const root = '../'.repeat(path.split('/').length - 1);
+  const app = `${root}${formatHash({ prompt: prompt.id })}`;
+  const pageUrl = absolute(site, path);
+  const description = summarize(prompt.text);
+  const category = index.categories.find((c) => c.id === prompt.category)?.title ?? prompt.category;
+  const count = prompt.images.length;
+
+  const structuredData = pageUrl
+    ? markup`
+    <script type="application/ld+json">
+      ${inlineJson({
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        name: prompt.title,
+        text: prompt.text,
+        keywords: prompt.tags.join(', '),
+        inLanguage: prompt.language,
+        dateCreated: prompt.added,
+        url: pageUrl,
+        image: prompt.images.map((image) => absolute(site, image.display.src)),
+        isPartOf: { '@type': 'WebSite', name: site.title, url: site.url },
+      })}
+    </script>`
+    : '';
+
+  const images = prompt.images.map(
+    (image, i) => markup`
+          <a href="${root}${image.src}"
+            ><img
+              src="${root}${image.display.src}"
+              width="${image.display.width}"
+              height="${image.display.height}"
+              alt="${count > 1 ? `${prompt.title} (image ${i + 1} of ${count})` : prompt.title}"
+              ${i === 0 ? '' : new SafeMarkup('loading="lazy" ')}decoding="async"
+          /></a>`,
+  );
+
+  const meta = [
+    markup`<a href="${root}${formatHash({ category: prompt.category })}">${category}</a>`,
+    markup`<a href="${root}${formatHash({ lang: prompt.language })}" lang="${prompt.language}"
+              >${LANGUAGE_NAMES[prompt.language] ?? prompt.language}</a
+            >`,
+    prompt.aspectRatio ? markup`<span>${prompt.aspectRatio}</span>` : '',
+    markup`<span>${plural(count, 'image')}</span>`,
+    prompt.model ? markup`<span>${prompt.model}</span>` : '',
+    markup`<time datetime="${prompt.added}">Added ${dates.format(Date.parse(prompt.added))}</time>`,
+  ];
+
+  const pagerLink = (other, rel) => {
+    if (!other) return markup`<span></span>`;
+    const label = rel === 'prev' ? 'Newer' : 'Older';
+    const arrow = markup`<span aria-hidden="true">${rel === 'prev' ? '←' : '→'}</span>`;
+    const title = markup`<span class="pager-title">${other.title}</span>`;
+    return markup`<a class="button" rel="${rel}" href="${root}${promptPagePath(other.id)}" title="${label}: ${other.title}"
+          >${rel === 'prev' ? [arrow, title] : [title, arrow]}</a
+        >`;
+  };
+
+  const commit =
+    build?.commit && site.repository
+      ? markup` (<a href="${site.repository}/commit/${build.sha ?? build.commit}">${build.commit}</a>)`
+      : build?.commit
+        ? ` (${build.commit})`
+        : '';
+
+  return markup`<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // Links shared from the gallery end in "#open" (or "#open?image=2"): show the prompt there.
+      if (/^#open([?]|$)/.test(location.hash)) {
+        location.replace(${inlineJson(app)} + location.hash.slice(5));
+      }
+      ${THEME_SCRIPT}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${prompt.title} · ${site.title}</title>
+    <meta name="description" content="${description}" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="${root}favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="${root}${assetsDir}/styles.css" />${previewTags({
+      site,
+      type: 'article',
+      title: prompt.title,
+      description,
+      url: pageUrl,
+      image: card && site.url ? { ...card, url: absolute(site, card.src) } : null,
+      imageAlt: prompt.title,
+    })}${structuredData}
+  </head>
+  <body class="prompt-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="${root}">${BRAND_MARK}<span class="brand-name">${site.title}</span></a>
+        <span class="spacer"></span>
+        <a class="button primary" href="${app}">Open in the gallery</a>
+      </div>
+    </header>
+
+    <main class="page">
+      <article class="prompt-article">
+        <div class="prompt-article-images">${
+          images.length
+            ? images
+            : markup`
+          <p class="prompt-article-empty">No image yet</p>`
+        }
+        </div>
+        <div class="prompt-article-info">
+          <p class="info-meta">
+            ${meta}
+          </p>
+          <h1 class="info-title" dir="auto">${prompt.title}</h1>${
+            prompt.tags.length
+              ? markup`
+          <ul class="tag-list">${prompt.tags.map(
+            (tag) => markup`
+            <li><a class="tag-link" href="${root}${formatHash({ tags: [tag] })}">#${tag}</a></li>`,
+          )}
+          </ul>`
+              : ''
+          }${
+            prompt.notes
+              ? markup`
+          <p class="notes" dir="auto">${prompt.notes}</p>`
+              : ''
+          }
+          <section class="prompt" aria-labelledby="prompt-heading">
+            <div class="prompt-header">
+              <h2 id="prompt-heading">Prompt</h2>
+              <span class="prompt-chars">${plural([...prompt.text].length, 'character')}</span>
+              <button class="button primary" type="button" id="copy-prompt">Copy prompt</button>
+            </div>
+            <div class="prompt-text" id="prompt-text" lang="${prompt.language}" dir="auto">${prompt.text}</div>
+          </section>
+          <div class="info-actions">
+            <a class="button" href="${app}">Open in the gallery</a>${
+              site.repository
+                ? markup`
+            <a class="button" href="${site.repository}/blob/${site.branch}/${prompt.path.split('/').map(encodeURIComponent).join('/')}">View on GitHub</a>`
+                : ''
+            }${
+              prompt.source
+                ? markup`
+            <a class="button" href="${prompt.source}" rel="noopener">Prompt source</a>`
+                : ''
+            }
+          </div>
+        </div>
+      </article>${
+        related.length
+          ? markup`
+
+      <section class="related prompt-related" aria-labelledby="related-heading">
+        <h2 id="related-heading">More like this</h2>
+        <ul class="related-list">${related.map(
+          (other) => markup`
+          <li>
+            <a class="related-link" href="${root}${promptPagePath(other.id)}"
+              >${
+                other.images[0]
+                  ? markup`<img src="${root}${other.images[0].thumb.src}" width="${other.images[0].thumb.width}" height="${other.images[0].thumb.height}" alt="" loading="lazy" decoding="async" />`
+                  : markup`<span class="related-placeholder"></span>`
+              }<span class="related-title" dir="auto">${other.title}</span></a
+            >
+          </li>`,
+        )}
+        </ul>
+      </section>`
+          : ''
+      }
+
+      <nav class="prompt-pager" aria-label="More prompts">
+        ${pagerLink(previous, 'prev')}
+        <a class="button" href="${root}">All ${plural(index.prompts.length, 'prompt')}</a>
+        ${pagerLink(next, 'next')}
+      </nav>
+    </main>
+
+    <footer class="site-footer">
+      <span class="version">Version: ${build?.version ?? ''}${commit}</span>${
+        site.repository
+          ? markup`
+      <a href="${site.repository}">Source on GitHub</a>`
+          : ''
+      }${
+        site.buyMeACoffee
+          ? markup`
+      <a class="footer-coffee" href="${site.buyMeACoffee}">${COFFEE_ICON}Buy me a coffee</a>`
+          : ''
+      }
+    </footer>
+    <script>${COPY_SCRIPT}
+    </script>
+  </body>
+</html>
+`.text;
+}
+
+/**
+ * sitemap.xml: the gallery and every prompt page. Needs the site address.
+ * @param {{site: object, prompts: object[]}} options
+ * @returns {string}
+ */
+export function renderSitemap({ site, prompts }) {
+  const pages = prompts.map(
+    (prompt) => markup`
+  <url>
+    <loc>${absolute(site, promptPagePath(prompt.id))}</loc>
+    <lastmod>${prompt.added.slice(0, 10)}</lastmod>
+  </url>`,
+  );
+  return markup`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${site.url}</loc>
+  </url>${pages}
+</urlset>
+`.text;
+}
+
+/**
+ * feed.xml: an Atom feed of the newest prompts, each with its image and text. Needs the site
+ * address.
+ * @param {{site: object, prompts: object[], limit?: number}} options
+ * @returns {string}
+ */
+export function renderFeed({ site, prompts, limit = 50 }) {
+  const newest = [...prompts].sort(newestFirst).slice(0, limit);
+  const entries = newest.map((prompt) => {
+    const url = absolute(site, promptPagePath(prompt.id));
+    const image = prompt.images[0];
+    // type="html": the entry's HTML is escaped once more as XML text.
+    const content = markup`${
+      image
+        ? markup`<p><img src="${absolute(site, image.display.src)}" width="${image.display.width}" height="${image.display.height}" alt="${prompt.title}"></p>`
+        : ''
+    }${prompt.notes ? markup`<p><em>${prompt.notes}</em></p>` : ''}<p>${prompt.text
+      .split('\n')
+      .map((line, i) => markup`${i ? new SafeMarkup('<br>') : ''}${line}`)}</p>`;
+    return markup`
+  <entry>
+    <title>${prompt.title}</title>
+    <link href="${url}" />
+    <id>${url}</id>
+    <published>${prompt.added}</published>
+    <updated>${prompt.added}</updated>${prompt.tags.map(
+      (tag) => markup`
+    <category term="${tag}" />`,
+    )}
+    <summary>${summarize(prompt.text, 300)}</summary>
+    <content type="html">${content.text}</content>
+  </entry>`;
+  });
+  return markup`<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>${site.title}</title>
+  <subtitle>${site.description}</subtitle>
+  <link href="${absolute(site, 'feed.xml')}" rel="self" />
+  <link href="${site.url}" />
+  <id>${site.url}</id>
+  <updated>${newest[0]?.added ?? new Date(0).toISOString()}</updated>
+  <author>
+    <name>${site.title}</name>
+  </author>
+  <icon>${absolute(site, 'icons/icon-192.png')}</icon>${entries}
+</feed>
+`.text;
+}
+
+/**
+ * manifest.webmanifest: lets browsers install the gallery as an app.
+ * @param {{site: object}} options
+ * @returns {string}
+ */
+export function renderManifest({ site }) {
+  return `${JSON.stringify(
+    {
+      id: './',
+      name: site.title,
+      short_name: [...site.title].slice(0, 12).join(''),
+      description: site.description,
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      background_color: '#0e1013',
+      theme_color: '#0e1013',
+      icons: [
+        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        {
+          src: 'icons/icon-maskable-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+        { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+      ],
+    },
+    null,
+    2,
+  )}\n`;
+}

@@ -15,6 +15,8 @@ const MIME_TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -27,7 +29,8 @@ const MIME_TYPES = {
 };
 
 /**
- * Create an HTTP server that serves files from `dir` (directories resolve to index.html).
+ * Create an HTTP server that serves files from `dir`. Like GitHub Pages, directories resolve to
+ * their index.html, and a directory address without the final "/" redirects to the one with it.
  * @param {string} dir
  */
 export function createStaticServer(dir) {
@@ -40,9 +43,10 @@ export function createStaticServer(dir) {
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return send(405, 'Method not allowed');
     let file;
+    let url;
     try {
-      const { pathname } = new URL(request.url, 'http://localhost');
-      file = path.join(root, decodeURIComponent(pathname));
+      url = new URL(request.url, 'http://localhost');
+      file = path.join(root, decodeURIComponent(url.pathname));
     } catch {
       return send(400, 'Bad request');
     }
@@ -50,6 +54,11 @@ export function createStaticServer(dir) {
 
     let stat = await fs.stat(file).catch(() => null);
     if (stat?.isDirectory()) {
+      if (!url.pathname.endsWith('/')) {
+        // Relative ("name/"), so the redirect cannot leave this server.
+        response.writeHead(301, { location: `${path.posix.basename(url.pathname)}/${url.search}` });
+        return response.end();
+      }
       file = path.join(file, 'index.html');
       stat = await fs.stat(file).catch(() => null);
     }

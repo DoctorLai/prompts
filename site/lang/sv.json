@@ -64,6 +64,7 @@
   "comments.loading": "Läser in kommentarer…",
   "comments.error": "Det gick inte att läsa in kommentarerna. En innehållsblockerare kanske blockerar Disqus.",
   "comments.count": { "one": "{count} kommentar", "other": "{count} kommentarer" },
+  "related.heading": "Liknande prompter",
   "toast.promptCopied": "Prompten har kopierats till urklipp",
   "toast.linkCopied": "Länken har kopierats till urklipp",
   "toast.copyFailed": "Det gick inte att kopiera. Markera texten och kopiera den manuellt.",

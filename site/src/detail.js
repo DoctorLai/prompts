@@ -1,7 +1,7 @@
 import { LANGUAGE_NAMES } from './catalog.js';
 import { createDisqusThread, disqusLanguage, isShortname } from './disqus.js';
 import { copyText, fill, h, highlight, icon, showToast } from './dom.js';
-import { defaultState, formatHash, galleryState } from './route.js';
+import { defaultState, formatHash, galleryState, promptPagePath } from './route.js';
 import { findRanges } from './search.js';
 
 const formatBytes = (bytes) =>
@@ -40,6 +40,7 @@ export function createDetail({
     next: $('detail-next'),
     position: $('detail-position'),
     favorite: $('detail-favorite'),
+    body: dialog.querySelector('.detail-body'),
     info: $('detail-info'),
     stage: $('viewer-stage'),
     image: $('viewer-image'),
@@ -59,6 +60,8 @@ export function createDetail({
     share: $('share-button'),
     sourceLink: $('source-link'),
     attribution: $('attribution-link'),
+    related: $('related'),
+    relatedList: $('related-list'),
     comments: $('comments'),
     commentsStatus: $('comments-status'),
   };
@@ -124,17 +127,27 @@ export function createDetail({
     showToast(t(copied ? 'toast.promptCopied' : 'toast.copyFailed'));
   }
 
+  /**
+   * The address to share: the prompt's static page, which chat apps and social networks show
+   * with a preview. "#open" makes the page forward visitors to this view (and image).
+   */
+  function shareUrl() {
+    const image = imageIndex > 0 ? `?image=${imageIndex + 1}` : '';
+    return new URL(`${promptPagePath(entry.prompt.id)}#open${image}`, location.href).href;
+  }
+
   async function share() {
     if (!entry) return;
+    const url = shareUrl();
     if (canShare) {
       try {
-        await navigator.share({ title: entry.prompt.title, url: location.href });
+        await navigator.share({ title: entry.prompt.title, url });
         return;
       } catch (error) {
         if (error?.name === 'AbortError') return;
       }
     }
-    const copied = await copyText(location.href, dialog);
+    const copied = await copyText(url, dialog);
     showToast(t(copied ? 'toast.linkCopied' : 'toast.copyFailed'));
   }
 
@@ -246,6 +259,36 @@ export function createDetail({
     ui.attribution.hidden = !prompt.source;
     if (prompt.source) ui.attribution.href = prompt.source;
 
+    const similar = catalog.related(prompt.id);
+    ui.related.hidden = similar.length === 0;
+    fill(
+      ui.relatedList,
+      ...similar.map(({ prompt: other }) => {
+        const thumb = other.images[0]?.thumb;
+        return h(
+          'li',
+          {},
+          h(
+            'a',
+            {
+              class: 'related-link',
+              href: formatHash({ ...galleryState(state), prompt: other.id }),
+            },
+            thumb
+              ? h('img', {
+                  src: thumb.src,
+                  width: thumb.width,
+                  height: thumb.height,
+                  alt: '',
+                  loading: 'lazy',
+                })
+              : h('span', { class: 'related-placeholder' }),
+            h('span', { class: 'related-title', dir: 'auto', text: other.title }),
+          ),
+        );
+      }),
+    );
+
     ui.strip.hidden = count < 2;
     fill(
       ui.strip,
@@ -269,7 +312,6 @@ export function createDetail({
       ),
     );
     renderCommentsStatus();
-    ui.info.scrollTop = 0;
   }
 
   function showImage(i) {
@@ -356,7 +398,9 @@ export function createDetail({
       ? results
       : catalog.search({ ...defaultState(), sort: next.sort }).results;
     const key = `${found.prompt.id}\u0000${terms.join('\u0000')}`;
-    if (renderedKey !== key || entry !== found || force) {
+    // Another prompt, or the dialog was closed (hide() forgets the entry).
+    const changed = entry !== found;
+    if (renderedKey !== key || changed || force) {
       entry = found;
       renderedKey = key;
       renderPrompt(terms);
@@ -368,6 +412,14 @@ export function createDetail({
       dialog.showModal();
       // Focus the dialog itself rather than pre-selecting its first button.
       dialog.focus();
+    }
+    if (changed) {
+      // Start at the top: the text column scrolls on wide screens, the whole body on narrow
+      // ones. Only once the dialog is shown, as a hidden dialog keeps its old position.
+      ui.info.scrollTop = 0;
+      ui.body.scrollTop = 0;
+      // A followed "More like this" link was just replaced: keep the focus in the dialog.
+      if (!dialog.contains(document.activeElement)) dialog.focus();
     }
     comments?.show({
       id: entry.prompt.id,

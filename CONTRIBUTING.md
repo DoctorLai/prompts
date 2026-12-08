@@ -182,7 +182,8 @@ To **add a new text** to the site, add the key to `en.json` and to every other l
 
 ## Improving the site itself
 
-Fixes and improvements to the site, the build or the docs are welcome too:
+Fixes and improvements to the site, the build or the docs are welcome too.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the build and the web app work.
 
 - `npm run dev` builds the site, serves it and rebuilds on every change.
 - `npm run check` runs everything CI runs: lint, unit tests with coverage, build and browser
@@ -190,7 +191,9 @@ Fixes and improvements to the site, the build or the docs are welcome too:
 - Add or update tests for behaviour you change: unit tests live in `tests/unit/` (Vitest), browser
   tests in `tests/e2e/` (Playwright). `npm run coverage` fails below 80% coverage and writes an
   HTML report to `coverage/index.html`.
-- Keep the site free of runtime dependencies (plain HTML, CSS and ES modules). Store browser data
+- Keep the site free of runtime dependencies (plain HTML, CSS and ES modules). Insert text from
+  the index as text, never as HTML, and build the HTML of the prompt pages with the `markup`
+  template in [`scripts/lib/pages.mjs`](scripts/lib/pages.mjs), which escapes every value. Store browser data
   through [`site/src/storage.js`](site/src/storage.js), which prefixes every key with `prompts.`
   (all project sites of a GitHub account share one origin).
 - Run `npm run format` before committing, and add a line under **Unreleased** in

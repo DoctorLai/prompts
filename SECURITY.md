@@ -40,8 +40,10 @@ Out of scope:
 
 ## How the project limits risk
 
-- The site is static: no server, no accounts and no runtime dependencies. It inserts all text as
-  text, never as HTML.
+- The site is static: no server, no accounts and no runtime dependencies. The app inserts all
+  text as text, never as HTML. The build escapes every value it writes into the prompt pages, the
+  sitemap and the feed, and accepts only `https://` addresses for the links in
+  `site.config.json` and `http(s)://` ones for a prompt's `source`.
 - The only code it loads from another site is Disqus, for the comments. The script address is
   built from the Disqus shortname in `site.config.json`, which the build only accepts as letters,
   digits, `-` and `_`, so it always points to a `disqus.com` site.

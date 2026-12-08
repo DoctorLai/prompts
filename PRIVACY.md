@@ -23,7 +23,8 @@ settings; private windows forget them when they are closed.
 
 From its own address: the page, its scripts and styles, the translations, the prompt index and
 the images. It uses no third-party fonts or analytics, and the **Buy me a coffee** button is a
-plain link, not a Buy Me a Coffee widget.
+plain link, not a Buy Me a Coffee widget. The page of each prompt (addresses with `/p/`) loads
+only its styles and images, and nothing from Disqus.
 
 From Disqus, for the comments:
 
@@ -45,7 +46,10 @@ disqus.com, the comments are replaced by a short message and nothing else change
 ## Clipboard and sharing
 
 The site writes to your clipboard only when you copy a prompt or a link, and never reads it.
-**Share** opens your device's share sheet; what you share, and with whom, is up to you.
+**Share** opens your device's share sheet; what you share, and with whom, is up to you. Shared
+links point to the prompt's own page. When you post one, the chat app or social network may load
+that page and its preview image from the site to show a preview; the address contains only the
+prompt (and image) you shared.
 
 ## Hosting
 

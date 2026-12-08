@@ -61,6 +61,7 @@
   "comments.loading": "正在加载评论…",
   "comments.error": "无法加载评论。可能是内容拦截器屏蔽了 Disqus。",
   "comments.count": "{count} 条评论",
+  "related.heading": "相似的提示词",
   "toast.promptCopied": "提示词已复制到剪贴板",
   "toast.linkCopied": "链接已复制到剪贴板",
   "toast.copyFailed": "复制失败，请手动选择文本并复制。",

@@ -61,6 +61,7 @@
   "comments.loading": "Memuatkan komen…",
   "comments.error": "Komen tidak dapat dimuatkan. Mungkin penyekat kandungan sedang menyekat Disqus.",
   "comments.count": "{count} komen",
+  "related.heading": "Prompt serupa",
   "toast.promptCopied": "Prompt disalin ke papan keratan",
   "toast.linkCopied": "Pautan disalin ke papan keratan",
   "toast.copyFailed": "Gagal menyalin. Pilih teks dan salin secara manual.",

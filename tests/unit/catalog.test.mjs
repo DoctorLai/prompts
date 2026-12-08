@@ -82,3 +82,28 @@ describe('catalog.search', () => {
     assert.equal(search({ favorites: true }).results.length, 0, 'no favorites saved');
   });
 });
+
+describe('catalog.related', () => {
+  const { related } = createCatalog({
+    prompts: [
+      prompt('a/1', { tags: ['x', 'y'] }),
+      prompt('a/2', { tags: ['x'], added: '2026-01-05T00:00:00Z' }),
+      prompt('a/3', { tags: ['x'], added: '2026-01-02T00:00:00Z' }),
+      prompt('b/1', { tags: ['x', 'y', 'z'] }),
+      prompt('b/2', { tags: ['x'], added: '2026-01-09T00:00:00Z' }),
+      prompt('a/4', { tags: ['w'] }),
+    ],
+  });
+  const relatedIds = (id, limit) => related(id, limit).map((entry) => entry.prompt.id);
+
+  it('ranks by shared tags, then the same category, then the newest', () => {
+    // b/1 shares 2 of 3 tags; the others 1 of 2, a/2 and a/3 in the same category.
+    assert.deepEqual(relatedIds('a/1'), ['b/1', 'a/2', 'a/3', 'b/2']);
+    assert.deepEqual(relatedIds('a/1', 2), ['b/1', 'a/2']);
+  });
+
+  it('leaves out prompts without a shared tag', () => {
+    assert.deepEqual(relatedIds('a/4'), []);
+    assert.deepEqual(relatedIds('missing'), []);
+  });
+});

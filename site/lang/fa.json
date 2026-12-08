@@ -61,6 +61,7 @@
   "comments.loading": "در حال بارگیری دیدگاه\u200cها…",
   "comments.error": "بارگیری دیدگاه\u200cها ممکن نشد. شاید یک مسدودکننده محتوا Disqus را مسدود کرده باشد.",
   "comments.count": "{count} دیدگاه",
+  "related.heading": "پرامپت\u200cهای مشابه",
   "toast.promptCopied": "پرامپت در بریده\u200cدان کپی شد",
   "toast.linkCopied": "پیوند در بریده\u200cدان کپی شد",
   "toast.copyFailed": "کپی انجام نشد. متن را انتخاب و دستی کپی کنید.",

@@ -81,6 +81,7 @@
     "many": "{count} komentarzy",
     "other": "{count} komentarza"
   },
+  "related.heading": "Podobne prompty",
   "toast.promptCopied": "Skopiowano prompt do schowka",
   "toast.linkCopied": "Skopiowano link do schowka",
   "toast.copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.",
