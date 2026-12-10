@@ -26,6 +26,8 @@ All notable changes to this project are listed here. The format follows
 - `npm start` and `npm run serve` redirect folder addresses without a final `/`, like GitHub
   Pages, and serve `.xml` and `.webmanifest` files with their content types.
 - `repository` in `site.config.json` must be an `https://` address, like the other links.
+- The privacy policy now documents the interface language supplied to Disqus when a comment
+  thread loads. This clarifies existing behavior; no new data is shared.
 
 ### Fixed
 
@@ -33,6 +35,18 @@ All notable changes to this project are listed here. The format follows
   comments, which then loaded straight away). On phones, the previous and next buttons no
   longer keep the scroll position either.
 - Screen readers announce the label of the image strip in the prompt view.
+- A search typed just before changing a filter or toggling a favorite is no longer discarded.
+- Failed image or page generation leaves the previous build unchanged. Publishing errors
+  restore the previous output, and build diagnostics no longer claim that nothing was written.
+- Public site addresses without a final `/` keep their sub-path in generated links.
+- Prompt metadata rejects impossible calendar dates and malformed source URLs.
+- Added dates use the same UTC calendar date in the gallery and on static prompt pages.
+- The contribution guide lists `.jpeg` among the supported image formats.
+- Home and browser-history navigation discard abandoned search edits instead of reapplying
+  them or closing a prompt reached through history.
+- Strict builds reject warnings before generation and leave existing output unchanged.
+- Literal dollar sequences and template-like text in site titles and descriptions are
+  preserved in the generated gallery HTML.
 
 ## [2026.12.8] - 2026-12-08
 

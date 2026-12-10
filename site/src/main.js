@@ -252,6 +252,10 @@ async function main() {
     toggleFavorite,
     commentCounts,
   });
+  document.querySelector('.brand').addEventListener('click', (event) => {
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (!event.defaultPrevented && event.button === 0 && !modified) gallery.discardSearch();
+  });
   const detail = createDetail({
     catalog,
     index,

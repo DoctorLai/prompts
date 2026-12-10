@@ -41,6 +41,32 @@ describe('validatePromptMeta', () => {
     assert.deepEqual(meta, {});
     assert.equal(diagnostics.errors.length, 6);
   });
+
+  it('rejects calendar dates that would roll into the next month', () => {
+    for (const date of ['2026-02-29', '2026-02-31', '2026-04-31']) {
+      const diagnostics = new Diagnostics();
+      assert.deepEqual(validatePromptMeta({ date }, 'x.json', diagnostics), {});
+      assert.equal(diagnostics.errors.length, 1, date);
+    }
+    const diagnostics = new Diagnostics();
+    assert.deepEqual(validatePromptMeta({ date: '2024-02-29' }, 'x.json', diagnostics), {
+      date: '2024-02-29',
+    });
+    assert.equal(diagnostics.errors.length, 0);
+  });
+
+  it('requires a valid web URL for source links', () => {
+    for (const source of ['https://', 'https://not a host/example', 'http://[invalid]']) {
+      const diagnostics = new Diagnostics();
+      assert.deepEqual(validatePromptMeta({ source }, 'x.json', diagnostics), {});
+      assert.equal(diagnostics.errors.length, 1, source);
+    }
+    for (const source of ['http://example.com/prompt', 'HTTPS://example.com/prompt?q=1#credit']) {
+      const diagnostics = new Diagnostics();
+      assert.deepEqual(validatePromptMeta({ source }, 'x.json', diagnostics), { source });
+      assert.equal(diagnostics.errors.length, 0);
+    }
+  });
 });
 
 describe('schemas', () => {

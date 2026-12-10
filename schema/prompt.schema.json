@@ -22,7 +22,7 @@
       "uniqueItems": true
     },
     "notes": {
-      "description": "Usage tips shown under the prompt (e.g. how to fill in placeholders).",
+      "description": "Usage tips shown above the prompt (e.g. how to fill in placeholders).",
       "type": "string"
     },
     "model": {
@@ -32,11 +32,13 @@
     "source": {
       "description": "Where the prompt came from (credit/attribution URL).",
       "type": "string",
-      "pattern": "^https?://"
+      "format": "uri",
+      "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^\\s/]+"
     },
     "date": {
-      "description": "Date added (YYYY-MM-DD). Defaults to the date the prompt was first committed.",
+      "description": "Calendar date added (YYYY-MM-DD), displayed in UTC. Defaults to the date the prompt was first committed.",
       "type": "string",
+      "format": "date",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "cover": {

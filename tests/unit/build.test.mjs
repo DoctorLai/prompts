@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { USAGE, main } from '../../scripts/build.mjs';
@@ -31,7 +31,7 @@ describe('build', () => {
       JSON.stringify({
         title: 'Test <Prompts>',
         repository: 'https://github.com/o/r/',
-        url: 'https://example.com/prompts/',
+        url: 'https://example.com/prompts',
         buyMeACoffee: 'https://buymeacoffee.com/test',
         disqus: 'test-forum_1',
       }),
@@ -100,6 +100,27 @@ describe('build', () => {
     await fs.access(path.join(outDir, assets, 'styles.css'));
     await fs.access(path.join(outDir, 'favicon.svg'));
     await fs.access(path.join(outDir, 'lang', 'zh-TW.json'));
+  });
+
+  it('inserts configuration text literally without interpreting replacement tokens', async () => {
+    const configuredRoot = path.join(root, 'literal-config');
+    await fs.mkdir(path.join(configuredRoot, 'content'), { recursive: true });
+    await fs.writeFile(
+      path.join(configuredRoot, 'site.config.json'),
+      JSON.stringify({
+        title: 'Gallery $$ $& %DESCRIPTION%',
+        description: 'Keep $$ and $& and %TITLE% literally',
+      }),
+    );
+    const { diagnostics } = await build({ root: configuredRoot, siteDir });
+    assert.equal(diagnostics.errors.length, 0);
+    const html = await fs.readFile(path.join(configuredRoot, 'dist', 'index.html'), 'utf8');
+    assert.ok(html.includes('<title>Gallery $$ $&amp; %DESCRIPTION%</title>'));
+    assert.ok(html.includes('<span class="brand-name">Gallery $$ $&amp; %DESCRIPTION%</span>'));
+    assert.ok(
+      html.includes('name="description" content="Keep $$ and $&amp; and %TITLE% literally"'),
+    );
+    assert.ok(html.includes('property="og:title" content="Gallery $$ $&amp; %DESCRIPTION%"'));
   });
 
   it('writes a page with a link preview for every prompt', async () => {
@@ -192,6 +213,84 @@ describe('build', () => {
     await assert.rejects(fs.access(brokenOut));
   });
 
+  it('preserves the previous output when generating page assets fails', async () => {
+    const incompleteSite = path.join(root, 'incomplete-site');
+    await fs.cp(siteDir, incompleteSite, { recursive: true });
+    await fs.rm(path.join(incompleteSite, 'favicon.svg'));
+    const previousOut = path.join(root, 'previous-dist');
+    await fs.mkdir(previousOut);
+    await fs.writeFile(path.join(previousOut, 'index.html'), 'Previous build');
+
+    await assert.rejects(
+      build({
+        root,
+        siteDir: incompleteSite,
+        outDir: previousOut,
+        cacheDir: path.join(root, '.cache'),
+      }),
+      { code: 'ENOENT' },
+    );
+    assert.equal(await fs.readFile(path.join(previousOut, 'index.html'), 'utf8'), 'Previous build');
+    assert.deepEqual(await fs.readdir(previousOut), ['index.html']);
+  });
+
+  it('restores the previous output if publishing the new build fails', async () => {
+    const previousOut = path.join(root, 'rollback-dist');
+    await fs.mkdir(previousOut);
+    await fs.writeFile(path.join(previousOut, 'index.html'), 'Previous build');
+    const failure = new Error('Cannot publish the new output');
+    const rename = fs.rename;
+    let failed = false;
+    const mock = vi.spyOn(fs, 'rename').mockImplementation(async (from, to) => {
+      if (to === previousOut && !failed) {
+        failed = true;
+        throw failure;
+      }
+      return rename(from, to);
+    });
+    try {
+      await assert.rejects(
+        build({ root, siteDir, outDir: previousOut, cacheDir: path.join(root, '.cache') }),
+        failure,
+      );
+    } finally {
+      mock.mockRestore();
+    }
+    assert.equal(await fs.readFile(path.join(previousOut, 'index.html'), 'utf8'), 'Previous build');
+    assert.deepEqual(await fs.readdir(previousOut), ['index.html']);
+  });
+
+  it('retains a recoverable backup if publishing and restoration both fail', async () => {
+    const previousOut = path.join(root, 'retained-dist');
+    await fs.mkdir(previousOut);
+    await fs.writeFile(path.join(previousOut, 'index.html'), 'Previous build');
+    const publishError = new Error('Cannot publish the new output');
+    const restoreError = new Error('Cannot restore the previous output');
+    const rename = fs.rename;
+    let attempts = 0;
+    let backup;
+    const mock = vi.spyOn(fs, 'rename').mockImplementation(async (from, to) => {
+      if (to === previousOut) throw ++attempts === 1 ? publishError : restoreError;
+      return rename(from, to);
+    });
+    try {
+      await assert.rejects(
+        build({ root, siteDir, outDir: previousOut, cacheDir: path.join(root, '.cache') }),
+        (error) => {
+          assert.ok(error instanceof AggregateError);
+          assert.deepEqual(error.errors, [publishError, restoreError]);
+          assert.equal(error.cause, restoreError);
+          backup = error.message.match(/retained at (.+)$/)?.[1];
+          assert.ok(backup, 'the error identifies the backup directory');
+          return true;
+        },
+      );
+    } finally {
+      mock.mockRestore();
+    }
+    assert.equal(await fs.readFile(path.join(backup, 'index.html'), 'utf8'), 'Previous build');
+  });
+
   it('rejects links and a Disqus shortname that could point elsewhere', async () => {
     const other = await fs.mkdtemp(path.join(os.tmpdir(), 'prompts-config-'));
     try {
@@ -277,6 +376,25 @@ describe('build CLI', () => {
     assert.match(err, /1 warning, failing because of --strict/);
   });
 
+  it('does not publish output when strict validation rejects warnings', async () => {
+    for (const existing of [false, true]) {
+      const output = path.join(root, existing ? 'strict-existing' : 'strict-new');
+      if (existing) {
+        await fs.mkdir(output);
+        await fs.writeFile(path.join(output, 'index.html'), 'Previous build');
+      }
+      const { code, err } = await run(['--strict', '--out', output]);
+      assert.equal(code, 1);
+      assert.match(err, /1 warning, failing because of --strict/);
+      if (existing) {
+        assert.equal(await fs.readFile(path.join(output, 'index.html'), 'utf8'), 'Previous build');
+        assert.deepEqual(await fs.readdir(output), ['index.html']);
+      } else {
+        await assert.rejects(fs.access(output));
+      }
+    }
+  });
+
   it('builds into the requested folder', async () => {
     const { code, out } = await run(['--out', 'public']);
     assert.equal(code, 0);
@@ -290,11 +408,34 @@ describe('build CLI', () => {
       const { code, err } = await run(['--out', 'broken']);
       assert.equal(code, 1);
       assert.match(err, /Unknown metadata field "titel"/);
-      assert.match(err, /✗ 1 error with 1 warning\. Nothing was written\./);
+      assert.match(err, /✗ 1 error with 1 warning\. The output directory was not changed\./);
       await assert.rejects(fs.access(path.join(root, 'broken')));
     } finally {
       await fs.rm(path.join(root, 'content', 'cats', 'tabby.json'));
     }
+  });
+
+  it('keeps the previous build on an image failure and replaces it on success', async () => {
+    const output = path.join(root, 'preserved');
+    await fs.mkdir(output);
+    await fs.writeFile(path.join(output, 'index.html'), 'Previous build');
+    await fs.writeFile(path.join(output, 'stale.txt'), 'Old asset');
+    const brokenImage = path.join(root, 'content', 'cats', 'tabby-2.png');
+    await fs.writeFile(brokenImage, 'not a PNG');
+    try {
+      const { code, err } = await run(['--out', output]);
+      assert.equal(code, 1);
+      assert.equal(await fs.readFile(path.join(output, 'index.html'), 'utf8'), 'Previous build');
+      assert.deepEqual((await fs.readdir(output)).sort(), ['index.html', 'stale.txt']);
+      assert.match(err, /Cannot process image/);
+      assert.match(err, /The output directory was not changed/);
+    } finally {
+      await fs.rm(brokenImage);
+    }
+    const { code } = await run(['--out', output]);
+    assert.equal(code, 0);
+    assert.match(await fs.readFile(path.join(output, 'index.html'), 'utf8'), /<!doctype html>/);
+    await assert.rejects(fs.access(path.join(output, 'stale.txt')));
   });
 
   it('prints usage for --help and rejects unknown options', async () => {

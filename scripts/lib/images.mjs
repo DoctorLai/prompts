@@ -182,7 +182,10 @@ export async function createAppIcons(svgFile) {
   };
 }
 
-/** Run `task` over `items` with at most `limit` tasks in flight; results keep input order. */
+/**
+ * Run `task` over `items` with at most `limit` tasks in flight; results keep input order.
+ * Wait for all workers before throwing so callers can safely clean up their output.
+ */
 export async function mapLimit(items, limit, task) {
   const results = new Array(items.length);
   let next = 0;
@@ -192,6 +195,10 @@ export async function mapLimit(items, limit, task) {
       results[index] = await task(items[index], index);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  const settled = await Promise.allSettled(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  );
+  const failure = settled.find((result) => result.status === 'rejected');
+  if (failure) throw failure.reason;
   return results;
 }

@@ -53,7 +53,7 @@ content/girl/
   category (same naming rules).
 - **Prompt text:** any language, saved as UTF-8. Keep placeholders such as `【…】` and explain how to
   fill them in under `notes`.
-- **Images:** `.jpg`, `.png`, `.webp`, `.gif` or `.avif`, **at most 10 MB each** and each one
+- **Images:** `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif` or `.avif`, **at most 10 MB each** and each one
   different. JPEG or WebP files are usually much smaller than PNG.
 - **Metadata:** the `.json` file needs a `title` and at least one tag:
 

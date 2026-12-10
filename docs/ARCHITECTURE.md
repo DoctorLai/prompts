@@ -34,8 +34,8 @@ site.config.json           Site settings: title, address, links and comments
 .github/workflows/         CI, coverage comments, deployment and badges
 ```
 
-`dist/` (the built site), `.cache/` (generated images) and `coverage/` are created by the build
-and the tests, and ignored by git.
+`dist/` (the built site), `.cache/` (generated images), `.prompts-build-*/` (staged builds) and
+`coverage/` are created by the build and the tests, and ignored by git.
 
 ## The build
 
@@ -64,6 +64,12 @@ and the tests, and ignored by git.
    the web app manifest with icons rendered from `site/favicon.svg`. The sitemap, the feed and
    the absolute addresses in link previews need the site's address (`url` in
    `site.config.json`) and are left out without it.
+
+The output is assembled in a temporary directory beside `dist/` and replaces it only after
+generation succeeds. A failed generation leaves the previous output unchanged, although the
+image cache may have been updated. If publishing fails, the build restores the previous output.
+If restoration also fails, the error identifies the retained backup directory.
+With `--strict`, warnings stop the build before output generation, preserving any previous build.
 
 `npm run validate` (`build.mjs --check`) runs step 1 and reads every image, but writes nothing.
 `npm run dev` builds, serves `dist/` and rebuilds when `content/`, `site/` or the site settings

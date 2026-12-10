@@ -88,6 +88,7 @@ export function createTranslator(locale, messages, fallback = {}) {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   });
   const formatValue = (value) => (typeof value === 'number' ? numbers.format(value) : value);
 
@@ -130,7 +131,10 @@ export function createTranslator(locale, messages, fallback = {}) {
   /** @param {number} value */
   t.number = (value) => numbers.format(value);
 
-  /** @param {string} iso date string; returns '' when it cannot be parsed */
+  /**
+   * Format the UTC calendar date; returns '' when the ISO date cannot be parsed.
+   * @param {string} iso
+   */
   t.date = (iso) => {
     const time = Date.parse(iso);
     return Number.isNaN(time) ? '' : dates.format(time);

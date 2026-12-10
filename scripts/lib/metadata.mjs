@@ -106,14 +106,20 @@ export function validatePromptMeta(data, file, diagnostics) {
 
   const source = readString(data, 'source', file, diagnostics);
   if (source !== undefined) {
-    if (/^https?:\/\//i.test(source)) meta.source = source;
+    if (/^https?:\/\//i.test(source) && URL.canParse(source)) meta.source = source;
     else diagnostics.error('"source" must be an http(s) URL', file);
   }
 
   const date = readString(data, 'date', file, diagnostics);
   if (date !== undefined) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date))) meta.date = date;
-    else diagnostics.error('"date" must be a valid YYYY-MM-DD date', file);
+    const time = Date.parse(date);
+    if (
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      !Number.isNaN(time) &&
+      new Date(time).toISOString().slice(0, 10) === date
+    ) {
+      meta.date = date;
+    } else diagnostics.error('"date" must be a valid YYYY-MM-DD date', file);
   }
 
   const language = readString(data, 'language', file, diagnostics);

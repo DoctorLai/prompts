@@ -83,6 +83,7 @@ async function readConfig(root, diagnostics) {
       diagnostics.error('"url" must be an https:// address without "?" or "#"', 'site.config.json');
       config.url = '';
     }
+    if (config.url && !config.url.endsWith('/')) config.url += '/';
     if (config.disqus && !DISQUS_SHORTNAME.test(config.disqus)) {
       diagnostics.error(
         '"disqus" must be a Disqus shortname: letters, digits, "-" and "_"',
@@ -111,7 +112,7 @@ const isWithin = (child, parent) => {
   return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
 };
 
-/** The output folder is wiped on every build: refuse anything overlapping the sources. */
+/** Successful builds replace the output folder: refuse anything overlapping the sources. */
 export function assertSafeOutDir(outDir, { root, sources }) {
   if (isWithin(root, outDir)) {
     throw new Error(`Refusing to build into ${outDir}: it contains the repository`);
@@ -135,7 +136,7 @@ async function makeDateLookup(root, diagnostics) {
 
 /**
  * Build the static site into `outDir`, or only validate the content when `check` is set.
- * Nothing is written when validation reports errors.
+ * The output directory is replaced only after generation succeeds.
  * @param {object} options
  * @param {string} options.root repository root (holds site.config.json)
  * @param {string} [options.contentDir]
@@ -143,6 +144,7 @@ async function makeDateLookup(root, diagnostics) {
  * @param {string} [options.outDir]
  * @param {string} [options.cacheDir] cache for generated thumbnails / display images
  * @param {boolean} [options.check] validate only, write nothing
+ * @param {boolean} [options.strict] reject warnings before generating output
  */
 export async function build({
   root,
@@ -151,6 +153,7 @@ export async function build({
   outDir = path.join(root, 'dist'),
   cacheDir = path.join(root, '.cache', 'media'),
   check = false,
+  strict = false,
 }) {
   const diagnostics = new Diagnostics();
   // Repository-relative paths (what GitHub annotations expect); absolute ones outside the repo.
@@ -206,83 +209,118 @@ export async function build({
     });
     return { diagnostics, stats, index: null };
   }
-  if (diagnostics.errors.length > 0) return { diagnostics, stats, index: null };
+  if (diagnostics.errors.length > 0 || (strict && diagnostics.warnings.length > 0)) {
+    return { diagnostics, stats, index: null };
+  }
 
   assertSafeOutDir(outDir, { root, sources: [contentDir, siteDir] });
-  await fs.rm(outDir, { recursive: true, force: true });
-  await fs.mkdir(path.join(outDir, 'data'), { recursive: true });
+  await fs.mkdir(path.dirname(outDir), { recursive: true });
+  const temporary = await fs.mkdtemp(path.join(path.dirname(outDir), '.prompts-build-'));
+  const stagingDir = path.join(temporary, 'next');
+  const backupDir = path.join(temporary, 'previous');
+  let retainBackup = false;
+  try {
+    await fs.mkdir(path.join(stagingDir, 'data'), { recursive: true });
 
-  const processed = await mapLimit(jobs, IMAGE_CONCURRENCY, async ({ prompt, image }) => {
+    const processed = await mapLimit(jobs, IMAGE_CONCURRENCY, async ({ prompt, image }) => {
+      try {
+        return await publishImage(prompt, image, { outDir: stagingDir, cacheDir });
+      } catch (error) {
+        diagnostics.error(`Cannot process image: ${error.message}`, displayPath(image.path));
+        return null;
+      }
+    });
+    if (diagnostics.errors.length > 0) return { diagnostics, stats, index: null };
+    jobs.forEach(({ prompt }, i) => prompt.images.push(processed[i]));
+
+    const normalizeFull = createNormalizer([
+      [...chinese.t2s.keys()].join(''),
+      [...chinese.t2s.values()].join(''),
+    ]);
+    const corpus = prompts
+      .flatMap((p) => [
+        p.title,
+        p.text,
+        p.notes ?? '',
+        p.model ?? '',
+        p.id,
+        ...p.tags,
+        ...p.images.map((image) => image.label),
+      ])
+      .concat(categories.map((c) => c.title));
+    const corpusChars = new Set(normalizeFull(corpus.join('\n')));
+
+    const index = {
+      version: INDEX_VERSION,
+      generatedAt: new Date().toISOString(),
+      // Shown in the footer as "Version: <date> (<commit>)".
+      build: readGitVersion(root) ?? {
+        version: new Date().toISOString().slice(0, 10),
+        commit: null,
+        sha: null,
+      },
+      site: config,
+      categories: categories.map(({ id, title, description, prompts: list }) => ({
+        id,
+        title,
+        description,
+        count: list.length,
+      })),
+      tags: countValues(prompts.flatMap((p) => p.tags)),
+      languages: countValues(prompts.map((p) => p.language)),
+      search: { t2s: subsetForCorpus(chinese.t2s, corpusChars) },
+      prompts,
+    };
+
+    const assets = await publishSite(siteDir, stagingDir);
+    const { generatedAt, ...stable } = index;
+    // Translations are loaded with ?v=<build id> too, so a changed translation changes the id.
+    const translations = await hashFiles(path.join(siteDir, 'lang'));
+    const buildId = sha256(JSON.stringify(stable), assets.hash, translations).slice(0, 12);
+    await fs.writeFile(path.join(stagingDir, 'data', 'index.json'), JSON.stringify(index));
+    const covers = new Map(prompts.map((p) => [p.id, sources.get(p.id)[0]?.path]));
+    const homeCard = await publishPages(index, {
+      outDir: stagingDir,
+      cacheDir,
+      siteDir,
+      assetsDir: assets.dir,
+      covers,
+    });
+    await writeHtml(siteDir, stagingDir, {
+      assetsDir: assets.dir,
+      buildId,
+      config,
+      head: renderHomeHead({ site: config, card: homeCard }),
+    });
+
+    let previous = false;
     try {
-      return await publishImage(prompt, image, { outDir, cacheDir });
+      await fs.rename(outDir, backupDir);
+      previous = true;
     } catch (error) {
-      diagnostics.error(`Cannot process image: ${error.message}`, displayPath(image.path));
-      return null;
+      if (error.code !== 'ENOENT') throw error;
     }
-  });
-  if (diagnostics.errors.length > 0) return { diagnostics, stats, index: null };
-  jobs.forEach(({ prompt }, i) => prompt.images.push(processed[i]));
-
-  const normalizeFull = createNormalizer([
-    [...chinese.t2s.keys()].join(''),
-    [...chinese.t2s.values()].join(''),
-  ]);
-  const corpus = prompts
-    .flatMap((p) => [
-      p.title,
-      p.text,
-      p.notes ?? '',
-      p.model ?? '',
-      p.id,
-      ...p.tags,
-      ...p.images.map((image) => image.label),
-    ])
-    .concat(categories.map((c) => c.title));
-  const corpusChars = new Set(normalizeFull(corpus.join('\n')));
-
-  const index = {
-    version: INDEX_VERSION,
-    generatedAt: new Date().toISOString(),
-    // Shown in the footer as "Version: <date> (<commit>)".
-    build: readGitVersion(root) ?? {
-      version: new Date().toISOString().slice(0, 10),
-      commit: null,
-      sha: null,
-    },
-    site: config,
-    categories: categories.map(({ id, title, description, prompts: list }) => ({
-      id,
-      title,
-      description,
-      count: list.length,
-    })),
-    tags: countValues(prompts.flatMap((p) => p.tags)),
-    languages: countValues(prompts.map((p) => p.language)),
-    search: { t2s: subsetForCorpus(chinese.t2s, corpusChars) },
-    prompts,
-  };
-
-  const assets = await publishSite(siteDir, outDir);
-  const { generatedAt, ...stable } = index;
-  // Translations are loaded with ?v=<build id> too, so a changed translation changes the id.
-  const translations = await hashFiles(path.join(siteDir, 'lang'));
-  const buildId = sha256(JSON.stringify(stable), assets.hash, translations).slice(0, 12);
-  await fs.writeFile(path.join(outDir, 'data', 'index.json'), JSON.stringify(index));
-  const covers = new Map(prompts.map((p) => [p.id, sources.get(p.id)[0]?.path]));
-  const homeCard = await publishPages(index, {
-    outDir,
-    cacheDir,
-    siteDir,
-    assetsDir: assets.dir,
-    covers,
-  });
-  await writeHtml(siteDir, outDir, {
-    assetsDir: assets.dir,
-    buildId,
-    config,
-    head: renderHomeHead({ site: config, card: homeCard }),
-  });
-  return { diagnostics, stats, index };
+    try {
+      await fs.rename(stagingDir, outDir);
+    } catch (error) {
+      if (previous) {
+        try {
+          await fs.rename(backupDir, outDir);
+        } catch (restoreError) {
+          retainBackup = true;
+          throw new AggregateError(
+            [error, restoreError],
+            `Cannot publish or restore the site. The previous build is retained at ${backupDir}`,
+            { cause: restoreError },
+          );
+        }
+      }
+      throw error;
+    }
+    return { diagnostics, stats, index };
+  } finally {
+    if (!retainBackup) await fs.rm(temporary, { recursive: true, force: true });
+  }
 }
 
 async function publishImage(prompt, image, { outDir, cacheDir }) {
@@ -396,7 +434,9 @@ async function publishSite(siteDir, outDir) {
   const hash = sha256(...files.flatMap((f, i) => [f, contents[i]])).slice(0, 10);
   const dir = `assets/${hash}`;
   await fs.mkdir(path.join(outDir, dir), { recursive: true });
-  await Promise.all(files.map((f, i) => fs.writeFile(path.join(outDir, dir, f), contents[i])));
+  await mapLimit(files, IMAGE_CONCURRENCY, (f, i) =>
+    fs.writeFile(path.join(outDir, dir, f), contents[i]),
+  );
 
   for (const entry of await fs.readdir(siteDir, { withFileTypes: true })) {
     if (['src', 'index.html'].includes(entry.name) || entry.name.startsWith('.')) continue;
@@ -407,12 +447,16 @@ async function publishSite(siteDir, outDir) {
 
 async function writeHtml(siteDir, outDir, { assetsDir, buildId, config, head }) {
   const template = await fs.readFile(path.join(siteDir, 'index.html'), 'utf8');
-  const html = template
-    .replaceAll('%ASSETS%', assetsDir)
-    .replaceAll('%BUILD%', buildId)
-    .replaceAll('%TITLE%', escapeHtml(config.title))
-    .replaceAll('%DESCRIPTION%', escapeHtml(config.description))
-    // Last, and with a function ("$" is no replacement pattern): the text goes in unchanged.
-    .replace('<!--%HEAD%-->', () => head);
+  const values = {
+    '%ASSETS%': assetsDir,
+    '%BUILD%': buildId,
+    '%TITLE%': escapeHtml(config.title),
+    '%DESCRIPTION%': escapeHtml(config.description),
+    '<!--%HEAD%-->': head,
+  };
+  const html = template.replace(
+    /%(?:ASSETS|BUILD|TITLE|DESCRIPTION)%|<!--%HEAD%-->/g,
+    (token) => values[token],
+  );
   await fs.writeFile(path.join(outDir, 'index.html'), html);
 }

@@ -163,6 +163,99 @@ test('keeps a search typed just before opening a prompt', async ({ page, index }
   await expect.poll(() => currentHash(page)).toBe(promptHash(id, `?q=${encodeURIComponent(word)}`));
 });
 
+for (const { action, selector } of [
+  { action: 'filtering by a tag', selector: '#facet-tags .chip[data-facet="tags"]:enabled' },
+  { action: 'toggling a favorite', selector: '.card-favorite' },
+]) {
+  test(`keeps a pending search when ${action}`, async ({ page, index }) => {
+    test.skip(!index.tags.length, 'no tags in the collection');
+    const word = index.prompts[0].title.split(' ')[0];
+    await page.goto('./');
+    await page.locator(selector).first().waitFor();
+    // Both actions happen before the debounce timer can commit the search.
+    await page.evaluate(
+      ({ word, selector }) => {
+        const search = document.getElementById('search');
+        search.focus();
+        search.value = word;
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        const button = document.querySelector(selector);
+        button.focus();
+        button.click();
+      },
+      { word, selector },
+    );
+    await expect(searchBox(page)).toHaveValue(word);
+    await expect.poll(() => currentHash(page)).toContain(`q=${encodeURIComponent(word)}`);
+  });
+}
+
+for (const query of ['', 'office']) {
+  test(`discards a pending search when navigating Home from ${query ? 'a search' : 'the gallery'}`, async ({
+    page,
+  }) => {
+    await page.goto(`./#/${query ? `?q=${query}` : ''}`);
+    await expect(searchBox(page)).toHaveValue(query);
+    await page.evaluate(() => {
+      const input = document.getElementById('search');
+      input.focus();
+      input.value = 'kitchen';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const home = document.querySelector('.brand');
+      home.focus();
+      home.click();
+    });
+    await page.waitForTimeout(500);
+    expect(await currentHash(page)).toBe('#/');
+    await expect(searchBox(page)).toHaveValue('');
+  });
+}
+
+test('discards a pending search when navigating Back with the search focused', async ({ page }) => {
+  await page.goto('./#/?q=office');
+  await expect(searchBox(page)).toHaveValue('office');
+  await page.evaluate(() => {
+    location.hash = '#/?q=night';
+  });
+  await expect(searchBox(page)).toHaveValue('night');
+  await page.evaluate(() => {
+    const input = document.getElementById('search');
+    input.focus();
+    input.value = 'kitchen';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    history.back();
+  });
+  await page.waitForTimeout(500);
+  expect(await currentHash(page)).toBe('#/?q=office');
+  await expect(searchBox(page)).toHaveValue('office');
+});
+
+test('keeps a prompt reached through history open after discarding a pending search', async ({
+  page,
+  index,
+}) => {
+  const hash = promptHash(index.prompts[0].id, '?q=office');
+  await page.goto('./#/?q=office');
+  await expect(searchBox(page)).toHaveValue('office');
+  await page.evaluate((target) => {
+    location.hash = target;
+  }, hash);
+  await expect(page.locator('#detail')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#detail')).toBeHidden();
+  await page.evaluate(() => {
+    const input = document.getElementById('search');
+    input.focus();
+    input.value = 'kitchen';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    history.forward();
+  });
+  await page.waitForTimeout(500);
+  expect(await currentHash(page)).toBe(hash);
+  await expect(page.locator('#detail')).toBeVisible();
+  await expect(searchBox(page)).toHaveValue('office');
+});
+
 test('steps through images and prompts', async ({ page, index }) => {
   const prompt = index.prompts.find((p) => p.images.length > 1);
   test.skip(!prompt, 'no prompt with several images');

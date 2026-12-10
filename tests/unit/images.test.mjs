@@ -115,4 +115,17 @@ describe('mapLimit', () => {
     assert.deepEqual(results, [0, 10, 20, 30, 40]);
     assert.equal(peak, 2);
   });
+
+  it('waits for in-flight tasks before reporting a failure', async () => {
+    let finished = false;
+    await assert.rejects(
+      mapLimit([0, 1], 2, async (index) => {
+        if (index === 0) throw new Error('Task failed');
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        finished = true;
+      }),
+      /Task failed/,
+    );
+    assert.equal(finished, true);
+  });
 });

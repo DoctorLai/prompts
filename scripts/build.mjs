@@ -64,7 +64,13 @@ export async function main(
   const started = performance.now();
   const outDir = values.out ? path.resolve(cwd, values.out) : path.join(root, 'dist');
   const contentDir = values.content ? path.resolve(cwd, values.content) : undefined;
-  const { diagnostics, stats } = await build({ root, contentDir, outDir, check: values.check });
+  const { diagnostics, stats } = await build({
+    root,
+    contentDir,
+    outDir,
+    check: values.check,
+    strict: values.strict,
+  });
   diagnostics.report({ github, log: error });
 
   const { errors, warnings } = diagnostics;
@@ -72,7 +78,9 @@ export async function main(
   const summary = `${plural(stats.prompts, 'prompt')} and ${plural(stats.images, 'image')} in ${plural(stats.categories, 'category', 'categories')}`;
   const warningNote = warnings.length ? ` with ${plural(warnings.length, 'warning')}` : '';
   if (errors.length > 0) {
-    error(`✗ ${plural(errors.length, 'error')}${warningNote}. Nothing was written.`);
+    error(
+      `✗ ${plural(errors.length, 'error')}${warningNote}. The output directory was not changed.`,
+    );
     return 1;
   }
   if (values.strict && warnings.length > 0) {
