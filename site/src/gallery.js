@@ -55,14 +55,25 @@ export function createGallery({
   const total = index.prompts.length;
   let state = defaultState();
   let renderedKey = null;
+  let renderedRoute = null;
   let last = { results: [], terms: [] };
   let tagsExpanded = false;
-  let debounce;
+  let debounce = null;
 
-  const update = (patch, options) => navigate({ ...state, ...patch }, options);
+  const update = (patch, options) => {
+    clearTimeout(debounce);
+    debounce = null;
+    navigate({ ...state, q: ui.search.value, ...patch }, options);
+  };
   const commitSearch = () => {
     clearTimeout(debounce);
+    debounce = null;
     if (ui.search.value !== state.q) update({ q: ui.search.value }, { replace: true });
+  };
+  const discardSearch = () => {
+    clearTimeout(debounce);
+    debounce = null;
+    ui.search.value = state.q;
   };
   const clearAll = () => {
     // The clear buttons hide themselves: continue from the results instead.
@@ -347,14 +358,17 @@ export function createGallery({
    * @returns {{results: object[], terms: string[]}}
    */
   function render(next, { force = false } = {}) {
+    const route = formatHash(next);
+    const navigated = renderedRoute !== null && route !== renderedRoute;
+    renderedRoute = route;
     state = galleryState(next);
+    if (navigated) discardSearch();
+    if (debounce === null && document.activeElement !== ui.search && ui.search.value !== state.q) {
+      ui.search.value = state.q;
+    }
     const key = formatHash(state);
     if (key === renderedKey && !force) return last;
     renderedKey = key;
-
-    if (document.activeElement !== ui.search && ui.search.value !== state.q) {
-      ui.search.value = state.q;
-    }
     ui.sort.value = state.sort;
 
     const { results, facets, terms } = catalog.search(state, { favorites: favorites.ids() });
@@ -413,6 +427,7 @@ export function createGallery({
 
   return {
     render,
+    discardSearch,
     focusCard,
     focusFavorite,
     pickRandom,

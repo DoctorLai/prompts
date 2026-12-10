@@ -6,6 +6,7 @@ export default defineConfig([
   globalIgnores([
     'dist/',
     '.cache/',
+    '**/.prompts-build-*/',
     'coverage/',
     'test-results/',
     'playwright-report/',

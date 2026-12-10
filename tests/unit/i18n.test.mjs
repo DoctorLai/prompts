@@ -77,8 +77,8 @@ describe('createTranslator', () => {
 
   it('localizes numbers and dates', () => {
     assert.equal(createTranslator('de', {}).number(1234.5), '1.234,5');
-    // Midday UTC is December 8 in almost every time zone.
-    assert.equal(createTranslator('en', {}).date('2026-12-08T11:00:00Z'), 'Dec 8, 2026');
+    assert.equal(createTranslator('en', {}).date('2026-12-08T00:00:00Z'), 'Dec 8, 2026');
+    assert.equal(createTranslator('en', {}).date('2026-12-08T23:59:59Z'), 'Dec 8, 2026');
     assert.equal(createTranslator('en', {}).date('not a date'), '');
   });
 

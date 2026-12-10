@@ -1,13 +1,13 @@
 # Privacy
 
-**In short:** the site itself has no cookies, analytics, ads or accounts. Your settings stay in
-your browser. The comments are the exception: they are provided by
+**In short:** the site itself has no cookies, analytics, ads or accounts. Your settings are stored
+in your browser. The comments are provided by
 [Disqus](https://disqus.com/), a third-party service that may set cookies, track visits and show
 ads, as described below.
 
 ## What the site stores in your browser
 
-The site saves three settings in your browser's local storage, on your device only. All keys
+The site saves three settings in your browser's local storage. All keys
 start with `prompts.`, so they never mix with other sites hosted under the same address:
 
 | Key                 | Contents                                    | Saved when                   |
@@ -16,8 +16,9 @@ start with `prompts.`, so they never mix with other sites hosted under the same 
 | `prompts.locale`    | The interface language you chose, e.g. `de` | You pick a language          |
 | `prompts.theme`     | `auto`, `light` or `dark`                   | You switch the theme         |
 
-The site never sends these values anywhere. To delete them, clear the site data in your browser
-settings; private windows forget them when they are closed.
+When a comment thread loads, the site supplies your selected interface language to Disqus so
+the comments use the same language. To delete the saved settings, clear the site data in your
+browser settings; private windows forget them when they are closed.
 
 ## What the site loads
 

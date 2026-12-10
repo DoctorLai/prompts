@@ -147,6 +147,22 @@ test('shows the version and links its commit', async ({ page, index }) => {
   }
 });
 
+test.describe('in a time zone west of UTC', () => {
+  test.use({ timezoneId: 'America/Los_Angeles' });
+
+  test('keeps date-only metadata on its UTC calendar date', async ({ page, index }) => {
+    const [prompt] = index.prompts;
+    await page.route('**/data/index.json*', async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.prompts.find((p) => p.id === prompt.id).added = '2026-02-03T00:00:00.000Z';
+      await route.fulfill({ response, json });
+    });
+    await page.goto(`./${promptHash(prompt.id)}`);
+    await expect(page.locator('#info-meta time')).toHaveText('Added Feb 3, 2026');
+  });
+});
+
 test('keeps every saved setting under the "prompts." prefix', async ({ page }) => {
   await page.goto('./');
   await page.locator('.card-favorite').first().click();

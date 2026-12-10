@@ -1,6 +1,7 @@
 dist/
 coverage/
 .cache/
+.prompts-build-*/
 node_modules/
 test-results/
 playwright-report/

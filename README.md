@@ -150,10 +150,13 @@ redeploys automatically.
 | `tags`     | Tags used by the filters, e.g. `["portrait", "night"]`. Lower-cased; spaces become hyphens.                |
 | `notes`    | Usage tips shown above the prompt, e.g. how to fill in placeholders.                                       |
 | `model`    | Model or tool that generated the images.                                                                   |
-| `source`   | URL the prompt came from (credit).                                                                         |
+| `source`   | Valid HTTP or HTTPS URL the prompt came from (credit).                                                     |
 | `date`     | Date added, `YYYY-MM-DD`. Defaults to the date the `.txt` file was first committed (renames are followed). |
 | `cover`    | Image file shown on the card and first in the viewer. Defaults to the first image.                         |
 | `language` | `en`, `zh-Hans`, `zh-Hant`, `ja` or `ko`. Detected automatically when omitted.                             |
+
+Dates are displayed in UTC in both the gallery and the prompt pages. A `date` override must be
+a real calendar date.
 
 ```json
 {
@@ -288,6 +291,9 @@ any of them can be left out:
 | `branch`       | Branch for the **View on GitHub** links (default `main`).                                                                                                                                                                        |
 | `buyMeACoffee` | Buy Me a Coffee page (`https://…`), linked in the header, the prompt view and the footer. Empty: no coffee links.                                                                                                                |
 | `disqus`       | [Disqus](https://disqus.com/) shortname for the comments under each prompt and the comment counts on the cards. Empty: no comments.                                                                                              |
+
+The build adds a final `/` to `url` when it is missing, so generated links keep the site's
+sub-path.
 
 Each prompt has its own Disqus thread, named `prompt/<id>` (for example `prompt/girl/12`), so its
 comments stay with it when the site moves. Moderate the comments in the
