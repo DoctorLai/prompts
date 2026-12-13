@@ -1,0 +1,455 @@
+# Ghibli-Inspired Anime Illustration — Detailed AI Image Generation Prompt
+
+## Main Prompt
+
+Create an exquisitely detailed, vertically composed, hand-painted Japanese animated-film illustration inspired by the warmth, nostalgia, gentle magical realism, and visual craftsmanship of classic Studio Ghibli films.
+
+The artwork should feel like a lovingly painted frame from a beautifully animated feature film, featuring expressive character design, organic linework, traditional watercolor and gouache textures, layered backgrounds, gentle cel shading, and luminous golden-hour sunlight.
+
+### 1. Main Character and Facial Appearance
+
+A cheerful young East Asian woman in her early twenties sits behind a white table in a cozy, sunlit café or quiet study corner.
+
+**Facial features:**
+- Youthful, softly rounded oval face.
+- Fair skin with peachy, warm undertones.
+- Large, expressive, almond-shaped anime eyes.
+- Rich warm-brown irises with delicate light reflections.
+- Natural dark eyelashes and softly defined eyebrows.
+- Small, delicate nose.
+- Gentle rosy blush across both cheeks.
+- Warm, slightly playful, open-lipped smile showing a hint of upper teeth.
+- Friendly, curious gaze directed straight at the viewer.
+- Relaxed, affectionate, slightly mischievous expression.
+- Charming and expressive facial proportions without exaggerated cartoon anatomy.
+
+**Hair:**
+- Long, straight, dark chocolate-brown to nearly black hair.
+- Thick, natural bangs partially covering the forehead and eyebrows.
+- Hair extending well below the shoulders.
+- Long strands falling naturally over both sides of her sweater.
+- Slightly tousled texture with delicate flyaway strands.
+- Fine, flowing, hand-drawn individual hair strands.
+- Subtle purple-brown highlights and warm chestnut reflections.
+- Soft golden rim lighting along the outer edges of her hair.
+- Convincing volume and gently layered strands.
+
+### 2. Pose and Body Language
+
+The woman leans slightly forward across the table while looking directly at the camera.
+
+- One elbow rests naturally on the tabletop.
+- The palm of that hand supports her cheek and chin.
+- Her wrist curves gently beneath her face.
+- Her fingers rest naturally against the side of her cheek.
+- Her head is tilted slightly toward her supporting hand.
+- Her other arm extends forward along the left side of the composition.
+- Her shoulders are relaxed.
+- Her upper body is partially obscured by the tablet computer.
+- Her posture is comfortable, casual, spontaneous, and intimate.
+- The overall pose should resemble a candid photograph rather than a formal portrait.
+
+### 3. Clothing and Fabric Details
+
+She wears an oversized, cozy, cornflower-blue knitted sweater.
+
+**Sweater:**
+- Rich, slightly muted cornflower-blue colour.
+- Soft wool or knitted fabric texture.
+- Comfortable, loosely fitted silhouette.
+- Gently rounded shoulders.
+- Natural, flowing fabric folds.
+- Subtle knit patterns and painterly material texture.
+- Soft golden highlights where sunlight touches the fabric.
+- Darker blue and lavender shadows in fabric creases.
+
+**Inner shirt and cuffs:**
+- A patterned blouse is visible beneath the sweater.
+- Both cuffs are folded or rolled outward.
+- Vintage floral and botanical fabric patterns.
+- Colours include cream, beige, dusty orange, cinnamon brown, muted rust, and soft blue.
+- Delicate leaves, petals, and flowing abstract shapes.
+- Irregular, natural fabric folds.
+- Finely illustrated textile details.
+
+The clothing should feel relaxed, artistic, warm, comfortable, and stylish.
+
+### 4. Tablet Computer and Coding Workspace
+
+A modern tablet computer dominates the central lower portion of the composition.
+
+**Tablet design:**
+- Large landscape-oriented screen.
+- Thin black bezel.
+- Slightly rounded corners.
+- Slim, modern aluminium construction.
+- Gently angled perspective toward the viewer.
+- Soft reflections along the glass and screen edges.
+- Attached to a detachable keyboard case.
+
+**Screen interface:**
+
+The screen displays a realistic, dark-mode LeetCode-style competitive programming interface.
+
+The interface is divided into two primary vertical panels.
+
+**Left panel — Coding problem and submission results:**
+- LeetCode branding in the navigation bar.
+- A programming challenge titled "Maximum Product Path".
+- Yellow "Medium" difficulty badge.
+- Small topic and company tags.
+- A green "Accepted" submission result.
+- Runtime and memory statistics.
+- Blue vertical histogram bars showing execution-time distribution.
+- A dark navy sidebar.
+- Small green checkmarks indicating passed test cases.
+- Labels resembling "Testcase", "Case 1", "Case 2", and "Case 3".
+- Compact, neatly arranged interface controls.
+
+**Right panel — Python code editor:**
+- Dark charcoal-navy background.
+- Clearly visible Python source code.
+- Small monospaced programming font.
+- Line numbers aligned along the left margin.
+- Consistent indentation.
+- Realistic syntax highlighting.
+- Lavender and blue for keywords.
+- Soft green and teal for strings and comments.
+- Orange and yellow for numbers and operators.
+- Cream and pale white for general text.
+
+Example code visible on the screen:
+
+```python
+class Solution:
+    def maxProductPath(self, grid, target):
+        m, n = len(grid), len(grid[0])
+        memo = {}
+
+        def dfs(i, j, prod, s):
+            if i >= m or j >= n:
+                return -1
+
+            prod *= grid[i][j]
+            s += grid[i][j]
+
+            if i == m - 1 and j == n - 1:
+                return prod if s == target else -1
+
+            key = (i, j, s)
+
+            if key in memo:
+                return memo[key]
+
+            right = dfs(i, j + 1, prod, s)
+            down = dfs(i + 1, j, prod, s)
+
+            memo[key] = max(right, down)
+            return memo[key]
+```
+
+The screen should communicate genuine coding activity rather than random decorative characters.
+
+The tablet's dark interface creates a strong visual contrast against the warm environment and white keyboard.
+
+### 5. Detachable Keyboard and Trackpad
+
+A large, slim, pale ivory or warm-white detachable keyboard extends from the bottom of the tablet toward the foreground.
+
+**Keyboard details:**
+- Modern minimalist design.
+- Neatly arranged rectangular keys with rounded corners.
+- Realistic QWERTY keyboard layout.
+- Light grey lettering and symbols.
+- Clearly separated keycaps.
+- Modifier keys including Shift, Control, Option, and Command.
+- Function keys and directional arrow keys.
+- Large central spacebar.
+- Wide rectangular trackpad near the lower edge.
+- Smooth matte material with subtle texture.
+- Soft reflected highlights.
+- Convincing perspective and depth.
+
+**Lighting on the keyboard:**
+- Warm sunlight falling diagonally across the keycaps.
+- Gently diffused shadows between keys.
+- Delicate plant-leaf shadows crossing the keyboard and trackpad.
+- Soft beige and lavender shading.
+- Subtle surface reflections.
+
+The keyboard should occupy much of the lower foreground, forming a strong visual anchor.
+
+### 6. Table and Foreground Objects
+
+The scene takes place at a smooth, clean, ivory-white café table.
+
+**Table:**
+- Light cream or pale ivory surface.
+- Large areas illuminated by golden sunlight.
+- Soft directional shadows.
+- Slightly warm reflected colour.
+- Minimal clutter.
+- Natural shadows beneath the tablet and keyboard.
+
+**Yellow comedy flyer:**
+
+On the right side of the table lies a vivid yellow printed event flyer.
+
+- Slightly rotated clockwise.
+- Bright golden-yellow paper.
+- Large retro headline reading "STAND UP COMEDY".
+- Bold red-orange typography.
+- Small decorative stars.
+- A playful hand-drawn microphone or stage illustration.
+- Smaller event information underneath the title.
+- Tiny black text near the bottom.
+- Light paper texture.
+- Natural shadows around the edges.
+- Clearly visible as a physical leaflet lying flat on the tabletop.
+
+**Foreground flowers:**
+
+In the extreme lower-left foreground:
+- A softly blurred cluster of small white flowers.
+- Delicate green leaves.
+- Gentle sunlight illuminating the leaf edges.
+- Shallow depth-of-field effect.
+- Natural framing of the lower-left corner.
+- Soft painterly blur rather than photographic bokeh.
+
+### 7. Background and Environment
+
+The setting is a peaceful, intimate café or creative study corner with a cozy atmosphere.
+
+**Walls:**
+- Warm cream and peach-toned plaster.
+- Very subtle painted texture.
+- Soft variations in colour.
+- Golden sunlight illuminating the left side.
+- Delicate leafy shadows cast by plants.
+
+**Furniture:**
+- Simple wooden chair behind the woman.
+- Warm honey-brown wooden surfaces.
+- Curved or horizontal chair backrest.
+- Small round wooden café table in the right background.
+- Understated, welcoming interior design.
+
+**Decorations:**
+- Several simple wooden picture frames on the wall.
+- One frame containing a botanical illustration with green leaves.
+- Another frame containing a dreamy landscape with a distant building or clock tower.
+- A tiny glass vase filled with delicate white flowers on the background table.
+- Subtle background details that do not distract from the main subject.
+
+**Plants:**
+- A lush leafy houseplant along the left edge.
+- Rich sage-green and olive-green foliage.
+- Sunlit leaves with translucent golden edges.
+- Leaf-shaped shadows across the wall.
+- Soft atmospheric depth.
+
+The background should feel carefully painted yet understated, allowing the woman and the coding tablet to remain the primary focus.
+
+### 8. Lighting and Atmosphere
+
+**Primary lighting: warm golden-hour afternoon sunlight.**
+
+Sunlight enters the room from the upper-left side, creating an enchanting, nostalgic atmosphere.
+
+**Lighting characteristics:**
+- Warm amber and honey-gold highlights.
+- Diffused natural sunlight.
+- Soft, realistic directional shadows.
+- Gentle light wrapping around the woman's face.
+- Delicate golden highlights on her cheeks and nose.
+- Chestnut-coloured reflections in her dark hair.
+- Warm illumination across the blue knitted sweater.
+- Soft reflections along the tablet's black bezel.
+- Beautiful dappled plant shadows on the table and keyboard.
+- Subtle ambient bounce lighting in shaded regions.
+
+**Shadow colours:**
+- Muted lavender.
+- Warm dusty brown.
+- Desaturated blue.
+- Gentle violet-grey.
+- Soft peach-tinted neutrals.
+
+Avoid harsh black shadows, excessive contrast, artificial neon lighting, or exaggerated lens flare.
+
+The atmosphere should communicate:
+- Warmth.
+- Comfort.
+- Nostalgia.
+- Happiness.
+- Creative concentration.
+- Everyday beauty.
+- Peaceful companionship.
+- Gentle magical realism.
+
+### 9. Artistic Style and Rendering
+
+The image must be a fully illustrated, hand-painted two-dimensional anime scene rather than a photograph processed with an anime filter.
+
+**Art direction:**
+- Classic Studio Ghibli-inspired visual aesthetics.
+- Traditional Japanese feature-animation character design.
+- Expressive, naturally proportioned anime faces.
+- Clean but organic outlines.
+- Soft watercolor washes.
+- Gouache-like pigment textures.
+- Subtle paper grain.
+- Carefully layered background painting.
+- Gentle cel shading.
+- Soft gradient transitions.
+- Rich but controlled colour variation.
+- Detailed environmental storytelling.
+- Warm, harmonious pastel palette.
+- Elegant atmospheric perspective.
+
+**Character rendering:**
+- Expressive eyes with hand-drawn highlights.
+- Soft natural skin shading.
+- Minimal but confident facial linework.
+- Subtle blush and warm skin tones.
+- Fine hair strands and painted highlights.
+- Beautiful fabric folds and material texture.
+
+**Environment rendering:**
+- Delicately painted furniture.
+- Softly textured walls.
+- Botanical details.
+- Natural outdoor light.
+- Painterly shadow patterns.
+- Detailed foreground with softened background.
+
+Avoid excessive digital glossiness, hyperrealism, 3D rendering, thick comic-book outlines, and overly simplified cartoon shapes.
+
+### 10. Colour Palette
+
+**Primary colours:**
+- Cornflower blue — oversized knitted sweater.
+- Deep chocolate brown — long hair.
+- Warm peach — skin tones.
+- Golden amber — sunlight.
+- Ivory white — table and keyboard.
+- Dark charcoal navy — tablet coding interface.
+
+**Secondary colours:**
+- Sage green — plants and foliage.
+- Olive green — botanical shadows.
+- Dusty lavender — shaded areas.
+- Warm beige — background walls.
+- Honey brown — wooden furniture.
+- Soft coral pink — cheeks and facial highlights.
+- Cinnamon brown — patterned clothing cuffs.
+- Bright golden yellow — comedy flyer.
+- Retro orange-red — flyer typography.
+
+The colour palette should be warm, balanced, soft, rich, and visually cohesive.
+
+### 11. Camera Angle and Composition
+
+**Format:**
+- Portrait orientation.
+- Aspect ratio approximately 9:16.
+- High-resolution cinematic illustration.
+
+**Camera angle:**
+- Slightly elevated viewpoint.
+- Forward-facing perspective.
+- Camera positioned across the table from the woman.
+- Natural portrait photography framing translated into animation.
+
+**Composition:**
+- Woman's face positioned near the upper central third.
+- Long hair framing both sides of her face.
+- Blue sweater occupying the middle portion.
+- Tablet computer dominating the lower-middle area.
+- Coding interface clearly visible.
+- White keyboard extending toward the bottom foreground.
+- Yellow comedy flyer visible on the right.
+- Softly blurred flowers entering from the lower-left edge.
+- Warm café background filling the upper portion.
+
+**Visual hierarchy:**
+1. Woman's smiling face and expressive eyes.
+2. LeetCode coding interface on the tablet.
+3. White keyboard in the foreground.
+4. Yellow comedy flyer.
+5. Warm, sunlit café environment.
+
+Use natural depth, balanced perspective, comfortable negative space, and gentle atmospheric separation.
+
+### 12. Mood and Storytelling
+
+The illustration should depict an ordinary but beautiful moment in the life of a creative programmer.
+
+The woman appears happy, relaxed, and engaged with the viewer while sitting behind her coding workspace.
+
+The juxtaposition of modern technology and traditional hand-painted animation creates an appealing contrast.
+
+The scene should feel:
+- Personal and candid.
+- Peaceful and inviting.
+- Warm and nostalgic.
+- Intelligent and creative.
+- Charming without being overly childish.
+- Detailed without feeling cluttered.
+- Cinematic without feeling artificial.
+
+The result should resemble a beautifully painted still from a heartwarming Japanese animated feature film.
+
+### 13. Final Rendering Requirements
+
+- Exquisite hand-painted anime illustration.
+- High-resolution output.
+- Beautifully resolved facial expression.
+- Anatomically convincing hands and fingers.
+- Naturally flowing long hair.
+- Detailed cornflower-blue knitted sweater.
+- Authentic-looking tablet and keyboard.
+- Recognisable dark-mode coding interface.
+- Warm golden-hour lighting.
+- Softly painted café background.
+- Carefully layered botanical details.
+- Gentle atmospheric depth.
+- Rich visual storytelling.
+- Clean organic linework.
+- No watermark.
+- No signature.
+- No photographic noise.
+
+## Final One-Paragraph Summary
+
+Create a charming, cinematic, Studio Ghibli-inspired hand-painted anime illustration of a smiling young East Asian woman with long dark hair and bangs, wearing an oversized cornflower-blue knitted sweater with patterned cuffs. She sits in a cozy sunlit café, resting her cheek against her hand while looking warmly toward the viewer. In front of her is a large tablet displaying a dark-mode LeetCode Python programming challenge with colourful syntax highlighting, submission statistics, and a blue runtime histogram. A pale detachable keyboard fills the foreground, and a bright yellow stand-up comedy flyer rests on the right side of the ivory table. The background features warm peach-coloured walls, simple wooden furniture, framed artwork, green foliage, and delicate white flowers. Beautiful golden afternoon sunlight enters from the upper left, casting soft plant-shaped shadows across the wall and keyboard. Render the entire scene with elegant Japanese animated-film aesthetics, watercolor and gouache textures, expressive character design, gentle cel shading, rich warm colours, and nostalgic cinematic atmosphere.
+
+---
+
+## Negative Prompt
+
+Photorealistic, real photograph, 3D render, CGI, plastic skin, overly glossy digital painting, hyperrealistic face, uncanny valley, exaggerated anime eyes, chibi proportions, childish anatomy, distorted face, asymmetrical eyes, malformed hands, extra fingers, missing fingers, extra limbs, broken wrist, unnatural pose, incorrect perspective, warped tablet, bent screen, distorted keyboard, missing keys, duplicated keys, unreadable large text, floating objects, excessive background clutter, oversaturated neon colours, harsh lighting, strong lens flare, extreme depth of field, low resolution, blurry main subject, muddy textures, thick black outlines, flat colouring, watermark, signature, logo artifacts, badly cropped face, cut-off tablet.
+
+---
+
+## Recommended Generation Settings
+
+| Parameter | Recommended Value |
+|---|---|
+| Aspect ratio | 9:16 |
+| Resolution | 1024 × 1792 or higher |
+| Art style | Hand-painted Japanese anime |
+| Lighting | Warm golden-hour sunlight |
+| Colour palette | Warm pastels, cornflower blue, amber |
+| Camera angle | Slightly elevated, medium close-up |
+| Depth of field | Gentle background separation |
+| Stylization strength | Moderate to high |
+| Reference image strength | High for identity and composition |
+| Output style | Cinematic 2D animated-film still |
+
+## Notes
+
+For the most faithful reproduction, provide the original photograph as a reference image alongside the prompt.
+
+Image generators may not reproduce detailed programming code, keyboard lettering, or event-flyer typography perfectly. For exact text, generate the illustration first and correct these details in a subsequent image-editing pass.
