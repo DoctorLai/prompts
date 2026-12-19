@@ -39,10 +39,14 @@ const DEFAULT_CONFIG = {
   url: '',
   buyMeACoffee: '',
   disqus: '',
+  analyticsEnabled: false,
+  adsenseEnabled: false,
+  adsenseClientId: '',
 };
 
 /** Disqus shortnames are letters, digits, "-" and "_"; they become part of a script address. */
 const DISQUS_SHORTNAME = /^[a-z0-9_-]{1,64}$/i;
+const ADSENSE_CLIENT_ID = /^ca-pub-\d{16}$/;
 
 const isHttpsUrl = (value) => {
   try {
@@ -65,10 +69,14 @@ async function readConfig(root, diagnostics) {
   try {
     const data = JSON.parse(await fs.readFile(file, 'utf8'));
     const config = { ...DEFAULT_CONFIG };
-    for (const key of Object.keys(DEFAULT_CONFIG)) {
-      if (data[key] === undefined) continue;
-      if (typeof data[key] === 'string') config[key] = data[key].trim();
-      else diagnostics.error(`"${key}" must be a string`, 'site.config.json');
+    for (const [key, defaultValue] of Object.entries(DEFAULT_CONFIG)) {
+      const value = data[key];
+      if (value === undefined) continue;
+      if (typeof value !== typeof defaultValue) {
+        diagnostics.error(`"${key}" must be a ${typeof defaultValue}`, 'site.config.json');
+      } else {
+        config[key] = typeof value === 'string' ? value.trim() : value;
+      }
     }
     config.repository = config.repository.replace(/\/+$/, '');
     // Used as links on every page, so only allow web addresses (no javascript: URLs).
@@ -90,6 +98,15 @@ async function readConfig(root, diagnostics) {
         'site.config.json',
       );
       config.disqus = '';
+    }
+    if (
+      (config.adsenseEnabled || config.adsenseClientId) &&
+      !ADSENSE_CLIENT_ID.test(config.adsenseClientId)
+    ) {
+      diagnostics.error(
+        '"adsenseClientId" must be "ca-pub-" followed by 16 digits',
+        'site.config.json',
+      );
     }
     return config;
   } catch (error) {

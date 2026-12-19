@@ -44,9 +44,10 @@ Out of scope:
   text as text, never as HTML. The build escapes every value it writes into the prompt pages, the
   sitemap and the feed, and accepts only `https://` addresses for the links in
   `site.config.json` and `http(s)://` ones for a prompt's `source`.
-- The only code it loads from another site is Disqus, for the comments. The script address is
-  built from the Disqus shortname in `site.config.json`, which the build only accepts as letters,
-  digits, `-` and `_`, so it always points to a `disqus.com` site.
+- The build uses fixed script addresses for the Google Analytics loader and AdSense, and checks
+  that the AdSense client ID is `ca-pub-` followed by 16 digits. Disqus script addresses use the
+  shortname in `site.config.json`, which the build only accepts as letters, digits, `-` and `_`,
+  so they always point to a `disqus.com` site.
 - The build refuses output folders that overlap the repository or its sources.
 - Workflows run with the fewest permissions they need. Pull requests from forks get a read-only
   token, and the workflow that comments on them never checks out or runs their code.

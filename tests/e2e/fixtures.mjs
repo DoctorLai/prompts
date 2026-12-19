@@ -50,6 +50,15 @@ export const DISQUS_REQUEST = /^https:\/\/[\w-]+\.disqus\.com\//;
 export const test = base.extend({
   allowedConsoleErrors: [[], { option: true }],
   context: async ({ context }, use) => {
+    // Keep test visits out of Analytics and AdSense, including cross-origin script loads.
+    const emptyScript = (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: '',
+      });
+    await context.route('https://doctorlai.github.io/ga.js', emptyScript);
+    await context.route('https://pagead2.googlesyndication.com/**', emptyScript);
     await context.route(DISQUS_REQUEST, (route) => {
       const file = new URL(route.request().url()).pathname.slice(1);
       return route.fulfill({ contentType: 'text/javascript', body: FAKE_DISQUS[file] ?? '' });

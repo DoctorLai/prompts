@@ -195,6 +195,33 @@ describe('renderHomeHead', () => {
   });
 });
 
+describe('Google scripts', () => {
+  const analytics = 'https://doctorlai.github.io/ga.js';
+  const adsenseClientId = 'ca-pub-1234567890123456';
+  const adsense = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`;
+
+  it.each([
+    [{}, []],
+    [{ analyticsEnabled: true, adsenseEnabled: false }, [analytics]],
+    [{ analyticsEnabled: false, adsenseEnabled: true }, [adsense]],
+    [{ analyticsEnabled: true, adsenseEnabled: true }, [analytics, adsense]],
+  ])('loads only the enabled scripts on both page types: %j', (settings, expected) => {
+    const item = prompt('girl/01');
+    const index = indexOf([item], { ...settings, adsenseClientId });
+    const home = parse(`<head>${renderHomeHead({ site: index.site })}</head>`);
+    const page = parse(renderPromptPage({ prompt: item, index, assetsDir: 'assets/x' }));
+    for (const document of [home, page]) {
+      const scripts = [...document.head.querySelectorAll('script[src]')];
+      const sources = scripts.map((script) => script.src);
+      assert.deepEqual(sources, expected);
+      for (const script of scripts) {
+        assert.ok(script.hasAttribute('async'));
+        if (script.src === adsense) assert.equal(script.getAttribute('crossorigin'), 'anonymous');
+      }
+    }
+  });
+});
+
 describe('renderSitemap', () => {
   it('lists the gallery and every prompt page', () => {
     const prompts = [prompt('girl/01'), prompt('girl/深夜 & co')];

@@ -5,5 +5,8 @@
   "repository": "https://github.com/doctorlai/prompts",
   "branch": "main",
   "buyMeACoffee": "https://buymeacoffee.com/y0btg5r",
-  "disqus": "ai-prompts-1"
+  "disqus": "ai-prompts-1",
+  "analyticsEnabled": true,
+  "adsenseEnabled": true,
+  "adsenseClientId": "ca-pub-5311181282559050"
 }

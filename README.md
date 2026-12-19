@@ -99,9 +99,10 @@ server and no account needed; comments are hosted by [Disqus](https://disqus.com
   originals are only downloaded on request.
 - **Validated content**: every build checks the files, problems show up as annotations in GitHub,
   and pull requests get a stricter [contribution check](CONTRIBUTING.md#automatic-checks).
-- **Accessible and lightweight**: keyboard and screen-reader friendly, honours reduced motion, and
-  loads nothing from other sites except Disqus for the comments ([privacy](PRIVACY.md)). The footer
+- **Accessible**: keyboard and screen-reader friendly, with support for reduced motion. The footer
   shows the version, e.g. `Version: 2026-12-08 (054ffe1)`, linked to its commit.
+
+See the [privacy policy](PRIVACY.md) for how the site uses Google Analytics, Google AdSense and Disqus.
 
 ## Quick start
 
@@ -112,8 +113,8 @@ npm install
 npm start        # builds into dist/ and serves it at http://localhost:8080
 ```
 
-`npm run dev` does the same but rebuilds whenever `content/` or `site/` changes (refresh the
-browser to see the result).
+`npm run dev` does the same but rebuilds whenever `content/`, `site/` or `site.config.json` changes
+(refresh the browser to see the result).
 
 > Opening `dist/index.html` directly from disk does not work: browsers block `file://` pages from
 > loading the JSON index. Always use `npm start` (or any static web server).
@@ -279,21 +280,27 @@ coverage comments once `coverage-comment.yml` is on `main`.
 
 ## Site settings
 
-[`site.config.json`](site.config.json) holds the site-wide settings. The build checks them, and
-any of them can be left out:
+[`site.config.json`](site.config.json) holds the site-wide settings. The build checks them.
+All are optional unless noted.
 
-| Key            | Meaning                                                                                                                                                                                                                          |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`        | Site name, shown in the header and the browser tab, and the app's name when installed.                                                                                                                                           |
-| `description`  | Short description for search engines, link previews and the feed.                                                                                                                                                                |
-| `url`          | Public address of the site, e.g. `https://doctorlai.github.io/prompts/`. Needed for link-preview images, the sitemap and the feed ([details](#sharing-search-engines-and-feeds)); comment threads link to `<url>#!/prompt/<id>`. |
-| `repository`   | GitHub repository (`https://…`), for the source links and the commit in the footer.                                                                                                                                              |
-| `branch`       | Branch for the **View on GitHub** links (default `main`).                                                                                                                                                                        |
-| `buyMeACoffee` | Buy Me a Coffee page (`https://…`), linked in the header, the prompt view and the footer. Empty: no coffee links.                                                                                                                |
-| `disqus`       | [Disqus](https://disqus.com/) shortname for the comments under each prompt and the comment counts on the cards. Empty: no comments.                                                                                              |
+| Key                | Meaning                                                                                                                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`            | Site name, shown in the header and the browser tab, and the app's name when installed.                                                                                                                                           |
+| `description`      | Short description for search engines, link previews and the feed.                                                                                                                                                                |
+| `url`              | Public address of the site, e.g. `https://doctorlai.github.io/prompts/`. Needed for link-preview images, the sitemap and the feed ([details](#sharing-search-engines-and-feeds)); comment threads link to `<url>#!/prompt/<id>`. |
+| `repository`       | GitHub repository (`https://…`), for the source links and the commit in the footer.                                                                                                                                              |
+| `branch`           | Branch for the **View on GitHub** links (default `main`).                                                                                                                                                                        |
+| `buyMeACoffee`     | Buy Me a Coffee page (`https://…`), linked in the header, the prompt view and the footer. Empty: no coffee links.                                                                                                                |
+| `disqus`           | [Disqus](https://disqus.com/) shortname for the comments under each prompt and the comment counts on the cards. Empty: no comments.                                                                                              |
+| `analyticsEnabled` | `true` loads the shared [Google Analytics script](https://doctorlai.github.io/ga.js).                                                                                                                                            |
+| `adsenseEnabled`   | `true` loads Google AdSense. Configure Auto ads in AdSense.                                                                                                                                                                      |
+| `adsenseClientId`  | AdSense client ID (`ca-pub-` followed by 16 digits). Required when `adsenseEnabled` is `true`.                                                                                                                                   |
 
 The build adds a final `/` to `url` when it is missing, so generated links keep the site's
 sub-path.
+
+Both Google scripts are enabled here on the gallery and every prompt page. To disable either
+one, set its switch to `false` (or omit it) and rebuild. You can keep the client ID in place.
 
 Each prompt has its own Disqus thread, named `prompt/<id>` (for example `prompt/girl/12`), so its
 comments stay with it when the site moves. Moderate the comments in the
