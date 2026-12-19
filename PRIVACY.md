@@ -1,9 +1,8 @@
 # Privacy
 
-**In short:** the site itself has no cookies, analytics, ads or accounts. Your settings are stored
-in your browser. The comments are provided by
-[Disqus](https://disqus.com/), a third-party service that may set cookies, track visits and show
-ads, as described below.
+**In short:** the gallery has no accounts and stores your settings in your browser. It uses
+Google Analytics to measure visits, Google AdSense for ads and [Disqus](https://disqus.com/)
+for comments. These services may set cookies and track visits.
 
 ## What the site stores in your browser
 
@@ -23,11 +22,17 @@ browser settings; private windows forget them when they are closed.
 ## What the site loads
 
 From its own address: the page, its scripts and styles, the translations, the prompt index and
-the images. It uses no third-party fonts or analytics, and the **Buy me a coffee** button is a
-plain link, not a Buy Me a Coffee widget. The page of each prompt (addresses with `/p/`) loads
-only its styles and images, and nothing from Disqus.
+the images. The **Buy me a coffee** button is a plain link, not a Buy Me a Coffee widget.
 
-From Disqus, for the comments:
+Both the gallery and individual prompt pages (`/p/`) load the shared
+[Google Analytics script](https://doctorlai.github.io/ga.js) and Google AdSense. The shared
+script loads Google Tag Manager on HTTPS pages. Google receives your IP address, browser
+details and the page address. Google and its ad partners may use cookies to measure visits
+and personalise ads based on visits here and elsewhere. See
+[how Google uses data](https://policies.google.com/technologies/partner-sites) and manage
+personalised ads in [My Ad Center](https://myadcenter.google.com/).
+
+Only the gallery loads Disqus for comments:
 
 - **Comment counts**: once the gallery is shown, the site loads Disqus' `count.js` from
   `ai-prompts-1.disqus.com`, which asks Disqus how many comments each prompt has.

@@ -30,7 +30,7 @@ schema/                    JSON Schemas for the metadata files
 tests/unit/                Unit, build and translation tests (Vitest)
 tests/e2e/                 Browser tests (Playwright)
 docs/                      This document and the README screenshots
-site.config.json           Site settings: title, address, links and comments
+site.config.json           Site settings: title, address, links, comments, analytics and ads
 .github/workflows/         CI, coverage comments, deployment and badges
 ```
 
@@ -63,7 +63,8 @@ site.config.json           Site settings: title, address, links and comments
    preview (a collage of the five newest prompts), `sitemap.xml`, the Atom feed `feed.xml`, and
    the web app manifest with icons rendered from `site/favicon.svg`. The sitemap, the feed and
    the absolute addresses in link previews need the site's address (`url` in
-   `site.config.json`) and are left out without it.
+   `site.config.json`) and are left out without it. The gallery and prompt pages share the
+   optional Google Analytics and AdSense scripts in their `<head>`.
 
 The output is assembled in a temporary directory beside `dist/` and replaces it only after
 generation succeeds. A failed generation leaves the previous output unchanged, although the
@@ -192,8 +193,8 @@ element.
   [happy-dom](https://github.com/capricorn86/happy-dom)). `npm run coverage` fails below 80%
   lines, branches, functions or statements.
 - **Browser tests** ([Playwright](https://playwright.dev/)) in `tests/e2e/` run the built site
-  in Chrome on a desktop and a phone screen. Disqus is replaced by a stand-in, and every test
-  fails on console errors.
+  in Chrome on a desktop and a phone screen. The tests stub Disqus, Google Analytics and
+  AdSense and fail on unexpected console errors.
 
 See [Scripts](../README.md#scripts) for the commands, and
 [Continuous integration and deployment](../README.md#continuous-integration-and-deployment) for

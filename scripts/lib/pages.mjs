@@ -1,6 +1,6 @@
 /**
  * Everything the build writes besides the gallery app: a static page for every prompt (for
- * search engines, and for link previews in chat apps and social networks), link-preview tags for
+ * search engines, and for link previews in chat apps and social networks), head tags for
  * the gallery, sitemap.xml, the Atom feed and the web app manifest. All functions are pure.
  *
  * A prompt page lives at p/<category>/<slug>/. Opened with "#open" (the links the gallery's Share
@@ -96,8 +96,8 @@ const COPY_SCRIPT = new SafeMarkup(`
         setTimeout(() => (button.textContent = 'Copy prompt'), 2500);
       });`);
 
-/** Link-preview tags shared by the gallery and the prompt pages. */
-function previewTags({ site, type, title, description, url, image, imageAlt }) {
+/** Metadata and optional scripts shared by the gallery and the prompt pages. */
+function headTags({ site, type, title, description, url, image, imageAlt }) {
   return markup`
     <meta property="og:type" content="${type}" />
     <meta property="og:site_name" content="${site.title}" />
@@ -122,17 +122,27 @@ function previewTags({ site, type, title, description, url, image, imageAlt }) {
         ? markup`
     <link rel="alternate" type="application/atom+xml" title="${site.title}" href="${absolute(site, 'feed.xml')}" />`
         : ''
+    }${
+      site.analyticsEnabled
+        ? markup`
+    <script async src="https://doctorlai.github.io/ga.js"></script>`
+        : ''
+    }${
+      site.adsenseEnabled
+        ? markup`
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClientId}" crossorigin="anonymous"></script>`
+        : ''
     }`;
 }
 
 /**
- * Link-preview tags for the gallery (site/index.html).
+ * Head tags for the gallery (site/index.html).
  * @param {{site: object, card?: {src: string, width: number, height: number} | null}} options
  * @returns {string}
  */
 export function renderHomeHead({ site, card }) {
   const image = card && site.url ? { ...card, url: absolute(site, card.src) } : null;
-  return previewTags({
+  return headTags({
     site,
     type: 'website',
     title: site.title,
@@ -241,7 +251,7 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
     <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="${root}favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="${root}${assetsDir}/styles.css" />${previewTags({
+    <link rel="stylesheet" href="${root}${assetsDir}/styles.css" />${headTags({
       site,
       type: 'article',
       title: prompt.title,

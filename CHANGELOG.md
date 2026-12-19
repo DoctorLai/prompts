@@ -8,6 +8,8 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Google Analytics and Google AdSense on the gallery and prompt pages. Each can be disabled
+  independently in `site.config.json`. The [privacy policy](PRIVACY.md) describes what they load.
 - A page for every prompt (`p/<category>/<name>/`) that works without JavaScript, with link
   previews for chat apps and social networks (a 1200×630 image, the title and the start of the
   prompt) and structured data for search engines. **Share** and **Copy link** hand out its
@@ -27,7 +29,7 @@ All notable changes to this project are listed here. The format follows
   Pages, and serve `.xml` and `.webmanifest` files with their content types.
 - `repository` in `site.config.json` must be an `https://` address, like the other links.
 - The privacy policy now documents the interface language supplied to Disqus when a comment
-  thread loads. This clarifies existing behavior; no new data is shared.
+  thread loads. This clarifies existing Disqus behavior.
 
 ### Fixed
 

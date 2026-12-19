@@ -291,7 +291,7 @@ describe('build', () => {
     assert.equal(await fs.readFile(path.join(backup, 'index.html'), 'utf8'), 'Previous build');
   });
 
-  it('rejects links and a Disqus shortname that could point elsewhere', async () => {
+  it('rejects unsafe links and invalid third-party settings', async () => {
     const other = await fs.mkdtemp(path.join(os.tmpdir(), 'prompts-config-'));
     try {
       await fs.mkdir(path.join(other, 'content'));
@@ -302,16 +302,21 @@ describe('build', () => {
           repository: 'javascript:alert(1)//',
           buyMeACoffee: 'javascript:alert(1)',
           disqus: 'evil.example/x?',
+          analyticsEnabled: 'false',
+          adsenseEnabled: true,
+          adsenseClientId: 'ca-pub-1234567890123456&extra=1',
         }),
       );
       const { diagnostics } = await build({ root: other, siteDir, check: true });
       assert.deepEqual(
         diagnostics.errors.map(({ message, file }) => `${file}: ${message}`),
         [
+          'site.config.json: "analyticsEnabled" must be a boolean',
           'site.config.json: "repository" must be an https:// address',
           'site.config.json: "buyMeACoffee" must be an https:// address',
           'site.config.json: "url" must be an https:// address without "?" or "#"',
           'site.config.json: "disqus" must be a Disqus shortname: letters, digits, "-" and "_"',
+          'site.config.json: "adsenseClientId" must be "ca-pub-" followed by 16 digits',
         ],
       );
     } finally {
