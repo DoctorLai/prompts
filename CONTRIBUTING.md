@@ -70,8 +70,10 @@ content/girl/
   ```
 
   Reuse existing tags when they fit (they are all listed in the site's **Tags** filter); tags are
-  lowercase words joined by hyphens. Optional fields such as `model` (the tool you used) and
-  `source` are described under [Metadata](README.md#metadata) in the README.
+  lowercase words joined by hyphens. The main styles and scenes also have a Chinese tag, such as
+  `抓拍` next to `candid` or `居家` next to `home`: add it too when you use one of those. Optional
+  fields such as `model` (the tool you used) and `source` are described under
+  [Metadata](README.md#metadata) in the README.
 
 ## Option A: in your browser
 

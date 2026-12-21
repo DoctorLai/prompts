@@ -34,6 +34,9 @@ All notable changes to this project are listed here. The format follows
   Outdoor and Studio) and Illustration. This changes their addresses: old links to a prompt,
   favorites saved in browsers and existing comment threads no longer find it.
 - Every prompt has usage notes, shown above the prompt.
+- Tags follow one shared vocabulary: lowercase English tags that describe each prompt's style,
+  scene and use replace near-duplicate, generic and inaccurate ones, and the main styles and
+  scenes also have Chinese tags, such as 抓拍 (candid), 居家 (home) and 时尚 (fashion).
 - Folders inside a category folder are read as sub-categories instead of being ignored with a
   warning. A folder without prompts is reported once, however deep its empty sub-folders go.
 - **More like this** prefers prompts from the closest category: the same folder, then the same
