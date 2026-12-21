@@ -292,9 +292,9 @@ describe('Google scripts', () => {
 });
 
 describe('renderPromptList', () => {
-  it('links every prompt to its page, with its title, summary and tags', () => {
+  it('links every prompt to its page, with its title, summary and first tags', () => {
     const items = [
-      prompt('girl/01', { tags: ['night', '抓拍'] }),
+      prompt('girl/01', { tags: ['night', '抓拍', 'candid', 'home'] }),
       prompt('girl/02', { images: [] }),
     ];
     const list = parse(renderPromptList({ prompts: items }));
@@ -308,7 +308,7 @@ describe('renderPromptList', () => {
     assert.equal(first.querySelector('.card-snippet').textContent, 'Line one Line <two> & "three"');
     assert.deepEqual(
       [...first.querySelectorAll('.tag')].map((tag) => tag.textContent),
-      ['#night', '#抓拍'],
+      ['#night', '#抓拍', '#candid'],
     );
     assert.equal(first.querySelector('img').getAttribute('src'), 'media/thumbs/girl-01.webp');
     assert.equal(second.querySelector('.card-placeholder').textContent, 'No image');

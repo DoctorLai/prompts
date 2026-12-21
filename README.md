@@ -260,9 +260,9 @@ title and the start of the prompt as its description, the tags as keywords, and 
   which this project site does not control.)
 - **[`feed.xml`](https://doctorlai.github.io/prompts/feed.xml)** is an Atom feed of the 50 newest
   prompts, each with its first image, for feed readers.
-- **The gallery's HTML** lists every prompt with its summary, its tags and a link to its page, for
-  search engines that do not run JavaScript. Browsers without JavaScript show this list instead
-  of the app.
+- **The gallery's HTML** lists every prompt as the app's cards show it (the title, the start of
+  the prompt and the first tags) with a link to its page, for search engines that do not run
+  JavaScript. Browsers without JavaScript show this list instead of the app.
 - **`404.html`** is the page GitHub Pages shows for an address that does not exist, with a link
   to the gallery. The old address of a prompt that moved to another folder forwards to its new
   page instead, as long as no other prompt has the same name.

@@ -14,6 +14,8 @@ import { formatHash, promptPagePath } from '../../site/src/route.js';
 
 /** Cards of the gallery's static list whose thumbnails load right away (as in the app). */
 const EAGER_CARDS = 8;
+/** Tags on each card of the gallery's static list (as in the app; prompt pages show them all). */
+const CARD_TAGS = 3;
 
 /** Already-built markup, inserted as is by `markup`. */
 class SafeMarkup {
@@ -507,10 +509,12 @@ export function renderPromptList({ prompts }) {
                 <span class="card-title" dir="auto">${prompt.title}</span>
                 <span class="card-snippet" lang="${prompt.language}" dir="auto">${summarize(prompt.text, 140)}</span>
                 <span class="card-meta">
-                  <span class="badge" title="${LANGUAGE_NAMES[prompt.language] ?? prompt.language}">${LANGUAGE_SHORT[prompt.language] ?? prompt.language}</span>${prompt.tags.map(
-                    (tag) => markup`
+                  <span class="badge" title="${LANGUAGE_NAMES[prompt.language] ?? prompt.language}">${LANGUAGE_SHORT[prompt.language] ?? prompt.language}</span>${prompt.tags
+                    .slice(0, CARD_TAGS)
+                    .map(
+                      (tag) => markup`
                   <span class="tag" dir="auto">#${tag}</span>`,
-                  )}
+                    )}
                 </span>
               </span>
             </a>
