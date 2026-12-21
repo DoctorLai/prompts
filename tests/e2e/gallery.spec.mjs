@@ -105,21 +105,20 @@ test('tag chips filter the gallery and survive a reload', async ({ page, index }
 test('drills down into nested categories and back up', async ({ page, index }) => {
   test.skip(index.prompts.length < 2, 'needs two prompts');
   const [first, second] = index.prompts;
-  const top = first.category.split('/')[0];
-  const sub = `${top}/e2e-sub`;
-  const deeper = `${sub}/e2e-deeper`;
-  // Move two prompts into nested folders, only in the index this page loads.
+  // A fixed tree, only in the index this page loads: "b" holds the first two prompts, "c" inside
+  // it the second one, and "a" all the others.
   await page.route('**/data/index.json*', async (route) => {
     const response = await route.fetch();
     const json = await response.json();
-    json.prompts.find((p) => p.id === first.id).category = sub;
-    json.prompts.find((p) => p.id === second.id).category = deeper;
-    json.categories.splice(
-      json.categories.findIndex((c) => c.id === top) + 1,
-      0,
-      { id: sub, parent: top, title: 'E2E sub', description: '', count: 2 },
-      { id: deeper, parent: sub, title: 'E2E deeper', description: '', count: 1 },
-    );
+    json.categories = [
+      { id: 'e2e', parent: null, title: 'E2E' },
+      { id: 'e2e/a', parent: 'e2e', title: 'E2E a' },
+      { id: 'e2e/b', parent: 'e2e', title: 'E2E b' },
+      { id: 'e2e/b/c', parent: 'e2e/b', title: 'E2E c' },
+    ].map((category) => ({ ...category, description: '' }));
+    for (const prompt of json.prompts) {
+      prompt.category = { [first.id]: 'e2e/b', [second.id]: 'e2e/b/c' }[prompt.id] ?? 'e2e/a';
+    }
     await route.fulfill({ response, json });
   });
   const chip = (value) => page.locator(`#facet-category .chip[data-value="${value}"]`);
@@ -127,29 +126,29 @@ test('drills down into nested categories and back up', async ({ page, index }) =
   const hashFor = (category) => `#/?${new URLSearchParams({ category })}`;
 
   await page.goto('./');
-  await expect(chip(sub)).toHaveCount(0);
-  await chip(top).click();
-  await expect.poll(() => currentHash(page)).toBe(hashFor(top));
-  await chip(sub).click();
+  // The only top-level category offers no choice, so its sub-categories show right away.
+  await expect(chip('e2e/b')).toBeVisible();
+  await expect(chip('e2e/b/c')).toHaveCount(0);
+  await chip('e2e/b').click();
+  await expect.poll(() => currentHash(page)).toBe(hashFor('e2e/b'));
   await expect(cards).toHaveCount(2);
-  await expect(chip(top)).toHaveAttribute('aria-pressed', 'true');
-  await expect(chip(sub)).toHaveAttribute('aria-pressed', 'true');
-  await chip(deeper).click();
+  await expect(chip('e2e')).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip('e2e/b')).toHaveAttribute('aria-pressed', 'true');
+  await chip('e2e/b/c').click();
   await expect(cards).toHaveCount(1);
   await expect(page.locator(`.card-link[data-id="${second.id}"]`)).toBeVisible();
   // Pressing the selected category again goes up one level.
-  await chip(deeper).click();
-  await expect.poll(() => currentHash(page)).toBe(hashFor(sub));
+  await chip('e2e/b/c').click();
+  await expect.poll(() => currentHash(page)).toBe(hashFor('e2e/b'));
   await expect(cards).toHaveCount(2);
 
   // The prompt view links every folder of the prompt's category.
   await page.locator(`.card-link[data-id="${second.id}"]`).click();
   const folders = page.locator('#info-meta .category-path a');
-  const topTitle = index.categories.find((c) => c.id === top).title;
-  await expect(folders).toHaveText([topTitle, 'E2E sub', 'E2E deeper']);
+  await expect(folders).toHaveText(['E2E', 'E2E b', 'E2E c']);
   await folders.nth(1).click();
   await expect(page.locator('#detail')).toBeHidden();
-  await expect.poll(() => currentHash(page)).toBe(hashFor(sub));
+  await expect.poll(() => currentHash(page)).toBe(hashFor('e2e/b'));
   await expect(cards).toHaveCount(2);
 });
 

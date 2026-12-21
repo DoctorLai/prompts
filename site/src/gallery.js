@@ -235,32 +235,38 @@ export function createGallery({
   /**
    * Category chips, one row per folder level: the top-level categories, then the sub-folders of
    * each selected category. The selected category and the ones enclosing it are pressed;
-   * pressing the selected one again goes up one level.
+   * pressing the selected one again goes up one level. A level with a single category offers no
+   * choice, so its sub-folders are shown right away.
    */
   function renderCategories(facets) {
     const { categories } = index;
     ui.categoryFacet.hidden = categories.length < 2;
     const byId = new Map(categories.map((category) => [category.id, category]));
+    const childrenOf = (parentId) =>
+      categories.filter((category) => (category.parent ?? '') === parentId);
     const selected = state.category
       ? categoryPath(state.category).filter((id) => byId.has(id))
       : [];
+    const open = [...selected];
+    for (let level = childrenOf(open.at(-1) ?? ''); level.length === 1;) {
+      open.push(level[0].id);
+      level = childrenOf(level[0].id);
+    }
     const countOf = (id) => facets.categories.get(id) ?? 0;
     const chipsIn = (parentId) =>
-      categories
-        .filter((category) => (category.parent ?? '') === parentId)
-        .map((category) =>
-          chip({
-            label: category.title,
-            count: countOf(category.id),
-            pressed: selected.includes(category.id),
-            onClick: () =>
-              update({
-                category: state.category === category.id ? (category.parent ?? '') : category.id,
-              }),
-            facet: 'category',
-            value: category.id,
-          }),
-        );
+      childrenOf(parentId).map((category) =>
+        chip({
+          label: category.title,
+          count: countOf(category.id),
+          pressed: selected.includes(category.id),
+          onClick: () =>
+            update({
+              category: state.category === category.id ? (category.parent ?? '') : category.id,
+            }),
+          facet: 'category',
+          value: category.id,
+        }),
+      );
     // The first row is labelled by the facet, the rows below it by their parent category.
     const row = (label, chips) =>
       h(
@@ -286,7 +292,7 @@ export function createGallery({
       value: '',
     });
     const rows = [row(null, [all, ...chipsIn('')])];
-    for (const id of selected) {
+    for (const id of open) {
       const chips = chipsIn(id);
       if (chips.length > 0) rows.push(row(byId.get(id).title, chips));
     }
