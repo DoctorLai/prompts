@@ -24,6 +24,14 @@
       }
     </script>
     <link rel="stylesheet" href="%ASSETS%/styles.css" />
+    <noscript>
+      <!-- The app never loads: the list of prompts below takes its place. -->
+      <style>
+        #status {
+          display: none;
+        }
+      </style>
+    </noscript>
     <link rel="preload" href="data/index.json?v=%BUILD%" as="fetch" crossorigin="anonymous" />
     <link rel="modulepreload" href="%ASSETS%/main.js" />
     <script type="module" src="%ASSETS%/main.js"></script>
@@ -215,7 +223,8 @@
         </button>
       </div>
       <noscript>
-        <p class="status">This gallery needs JavaScript to search and browse prompts.</p>
+        <p class="status">Search and filters need JavaScript. Here are all the prompts:</p>
+        <!--%PROMPTS%-->
       </noscript>
     </main>
 

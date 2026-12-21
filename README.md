@@ -248,18 +248,21 @@ Besides the app, the build writes a page for every prompt at `p/<category>/<name
 <https://doctorlai.github.io/prompts/p/girl/photo/home/12/> for `content/girl/photo/home/12.txt`.
 It shows the images, the prompt and similar prompts without needing JavaScript, and it carries
 what chat apps, social networks and search engines look for: a 1200×630 preview image, the
-title and the start of the prompt, and structured data.
+title and the start of the prompt as its description, the tags as keywords, and structured data.
 
 - **Share** and **Copy link** in the prompt view hand out the address of that page with `#open`,
   e.g. `…/p/girl/photo/home/12/#open?image=3`. Link previews ignore the part after `#` and show
   the page; people who open the link go straight to the prompt (and image) in the gallery.
 - **[`sitemap.xml`](https://doctorlai.github.io/prompts/sitemap.xml)** lists the gallery and every
-  prompt page. To get the prompts into Google sooner, add the site to
+  prompt page with its images. To get the prompts into Google sooner, add the site to
   [Google Search Console](https://search.google.com/search-console) and submit the sitemap there.
   (A `robots.txt` cannot point to it: that file only works at the root of `doctorlai.github.io`,
   which this project site does not control.)
 - **[`feed.xml`](https://doctorlai.github.io/prompts/feed.xml)** is an Atom feed of the 50 newest
   prompts, each with its first image, for feed readers.
+- **The gallery's HTML** lists every prompt with its summary, its tags and a link to its page, for
+  search engines that do not run JavaScript. Browsers without JavaScript show this list instead
+  of the app.
 - **`404.html`** is the page GitHub Pages shows for an address that does not exist, with a link
   to the gallery. The old address of a prompt that moved to another folder forwards to its new
   page instead, as long as no other prompt has the same name.

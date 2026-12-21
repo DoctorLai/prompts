@@ -8,6 +8,7 @@ import {
   renderHomeHead,
   renderManifest,
   renderNotFoundPage,
+  renderPromptList,
   renderPromptPage,
   renderSitemap,
   summarize,
@@ -145,6 +146,21 @@ describe('renderPromptPage', () => {
       [data['@type'], data.name, data.url, data.text],
       ['CreativeWork', first.title, url, first.text],
     );
+    assert.deepEqual(
+      [data.description, data.keywords, data.genre],
+      ['Line one Line <two> & "three"', 'night, kitchen', 'Girl'],
+    );
+  });
+
+  it('gives search engines the tags as keywords and article tags', () => {
+    const document = page();
+    assert.equal(meta(document, 'keywords'), 'night, kitchen');
+    assert.equal(meta(document, 'article:published_time'), first.added);
+    assert.equal(meta(document, 'article:section'), 'Girl');
+    assert.deepEqual(
+      [...document.querySelectorAll('meta[property="article:tag"]')].map((tag) => tag.content),
+      ['night', 'kitchen'],
+    );
   });
 
   it('cannot be broken by prompt content', () => {
@@ -275,11 +291,42 @@ describe('Google scripts', () => {
   });
 });
 
+describe('renderPromptList', () => {
+  it('links every prompt to its page, with its title, summary and tags', () => {
+    const items = [
+      prompt('girl/01', { tags: ['night', '抓拍'] }),
+      prompt('girl/02', { images: [] }),
+    ];
+    const list = parse(renderPromptList({ prompts: items }));
+    const cards = [...list.querySelectorAll('li.card')];
+    assert.deepEqual(
+      cards.map((card) => card.querySelector('a').getAttribute('href')),
+      ['p/girl/01/', 'p/girl/02/'],
+    );
+    const [first, second] = cards;
+    assert.equal(first.querySelector('.card-title').textContent, 'Title of girl/01');
+    assert.equal(first.querySelector('.card-snippet').textContent, 'Line one Line <two> & "three"');
+    assert.deepEqual(
+      [...first.querySelectorAll('.tag')].map((tag) => tag.textContent),
+      ['#night', '#抓拍'],
+    );
+    assert.equal(first.querySelector('img').getAttribute('src'), 'media/thumbs/girl-01.webp');
+    assert.equal(second.querySelector('.card-placeholder').textContent, 'No image');
+  });
+
+  it('cannot close the <noscript> element it goes into', () => {
+    const evil = prompt('girl/evil', { title: '</noscript><img src=x onerror=alert(1)>' });
+    const html = renderPromptList({ prompts: [evil] });
+    assert.doesNotMatch(html, /<\/noscript|<img src=x/);
+  });
+});
+
 describe('renderSitemap', () => {
   it('lists the gallery and every prompt page', () => {
     const prompts = [prompt('girl/01'), prompt('girl/深夜 & co')];
     const xml = renderSitemap({ site: SITE, prompts });
-    const locations = [...parse(xml, 'application/xml').querySelectorAll('loc')];
+    const sitemap = parse(xml, 'application/xml');
+    const locations = [...sitemap.getElementsByTagName('loc')];
     assert.deepEqual(
       locations.map((loc) => loc.textContent),
       [
@@ -289,6 +336,14 @@ describe('renderSitemap', () => {
       ],
     );
     assert.match(xml, /<lastmod>2026-01-02<\/lastmod>/);
+    // With the images of each page, so that image search finds them.
+    assert.deepEqual(
+      [...sitemap.getElementsByTagName('image:loc')].map((loc) => loc.textContent),
+      [
+        'https://example.com/prompts/media/display/girl-01.webp',
+        'https://example.com/prompts/media/display/girl-%E6%B7%B1%E5%A4%9C%20&%20co.webp',
+      ],
+    );
   });
 });
 

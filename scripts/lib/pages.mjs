@@ -1,15 +1,19 @@
 /**
  * Everything the build writes besides the gallery app: a static page for every prompt (for
- * search engines, and for link previews in chat apps and social networks), head tags for
- * the gallery, sitemap.xml, the Atom feed and the web app manifest. All functions are pure.
+ * search engines, and for link previews in chat apps and social networks), head tags and a list
+ * of every prompt (for browsers without JavaScript) for the gallery, 404.html, sitemap.xml, the
+ * Atom feed and the web app manifest. All functions are pure.
  *
  * A prompt page lives at p/<id>/, e.g. p/girl/12/ or p/girl/photo/12/ for a nested category.
  * Opened with "#open" (the links the gallery's Share button hands out) it forwards straight to
  * the prompt in the gallery; search engines and link previews ignore the "#", so they see the
  * page itself.
  */
-import { LANGUAGE_NAMES, categoryPath } from '../../site/src/catalog.js';
+import { LANGUAGE_NAMES, LANGUAGE_SHORT, categoryPath } from '../../site/src/catalog.js';
 import { formatHash, promptPagePath } from '../../site/src/route.js';
+
+/** Cards of the gallery's static list whose thumbnails load right away (as in the app). */
+const EAGER_CARDS = 8;
 
 /** Already-built markup, inserted as is by `markup`. */
 class SafeMarkup {
@@ -175,6 +179,8 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
   const description = summarize(prompt.text);
   const categoryTitle = (id) =>
     index.categories.find((c) => c.id === id)?.title ?? id.slice(id.lastIndexOf('/') + 1);
+  // The category with the ones enclosing it, e.g. "Girl › Photography › Home".
+  const categories = categoryPath(prompt.category).map(categoryTitle).join(' › ');
   const count = prompt.images.length;
 
   const structuredData = pageUrl
@@ -184,8 +190,10 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
         '@context': 'https://schema.org',
         '@type': 'CreativeWork',
         name: prompt.title,
+        description,
         text: prompt.text,
         keywords: prompt.tags.join(', '),
+        genre: categories,
         inLanguage: prompt.language,
         dateCreated: prompt.added,
         url: pageUrl,
@@ -251,7 +259,12 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${prompt.title} · ${site.title}</title>
-    <meta name="description" content="${description}" />
+    <meta name="description" content="${description}" />${
+      prompt.tags.length
+        ? markup`
+    <meta name="keywords" content="${prompt.tags.join(', ')}" />`
+        : ''
+    }
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
@@ -264,7 +277,12 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
       url: pageUrl,
       image: card && site.url ? { ...card, url: absolute(site, card.src) } : null,
       imageAlt: prompt.title,
-    })}${structuredData}
+    })}
+    <meta property="article:published_time" content="${prompt.added}" />
+    <meta property="article:section" content="${categories}" />${prompt.tags.map(
+      (tag) => markup`
+    <meta property="article:tag" content="${tag}" />`,
+    )}${structuredData}
   </head>
   <body class="prompt-page">
     <header class="site-header">
@@ -441,7 +459,7 @@ export function renderNotFoundPage({ site, assetsDir }) {
 }
 
 /**
- * sitemap.xml: the gallery and every prompt page. Needs the site address.
+ * sitemap.xml: the gallery and every prompt page with its images. Needs the site address.
  * @param {{site: object, prompts: object[]}} options
  * @returns {string}
  */
@@ -450,16 +468,56 @@ export function renderSitemap({ site, prompts }) {
     (prompt) => markup`
   <url>
     <loc>${absolute(site, promptPagePath(prompt.id))}</loc>
-    <lastmod>${prompt.added.slice(0, 10)}</lastmod>
+    <lastmod>${prompt.added.slice(0, 10)}</lastmod>${prompt.images.map(
+      (image) => markup`
+    <image:image>
+      <image:loc>${absolute(site, image.display.src)}</image:loc>
+    </image:image>`,
+    )}
   </url>`,
   );
   return markup`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${site.url}</loc>
   </url>${pages}
 </urlset>
 `.text;
+}
+
+/**
+ * The gallery's list of every prompt, for browsers without JavaScript and for search engines
+ * that do not run it. The cards look like the app's and link to the prompt pages. It goes into
+ * a <noscript> element, so browsers that run the app never load it.
+ * @param {{prompts: object[]}} options in the gallery's order
+ * @returns {string}
+ */
+export function renderPromptList({ prompts }) {
+  const cards = prompts.map((prompt, i) => {
+    const cover = prompt.images[0];
+    return markup`
+          <li class="card">
+            <a class="card-link" href="${promptPagePath(prompt.id)}">
+              <span class="card-media">${
+                cover
+                  ? markup`<img src="${cover.thumb.src}" width="${cover.thumb.width}" height="${cover.thumb.height}" alt="" ${i < EAGER_CARDS ? '' : markup`loading="lazy" `}decoding="async" />`
+                  : markup`<span class="card-placeholder">No image</span>`
+              }</span>
+              <span class="card-body">
+                <span class="card-title" dir="auto">${prompt.title}</span>
+                <span class="card-snippet" lang="${prompt.language}" dir="auto">${summarize(prompt.text, 140)}</span>
+                <span class="card-meta">
+                  <span class="badge" title="${LANGUAGE_NAMES[prompt.language] ?? prompt.language}">${LANGUAGE_SHORT[prompt.language] ?? prompt.language}</span>${prompt.tags.map(
+                    (tag) => markup`
+                  <span class="tag" dir="auto">#${tag}</span>`,
+                  )}
+                </span>
+              </span>
+            </a>
+          </li>`;
+  });
+  return markup`<ol class="grid" aria-label="Prompts">${cards}
+        </ol>`.text;
 }
 
 /**

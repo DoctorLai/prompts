@@ -59,7 +59,8 @@ site.config.json           Site settings: title, address, links, comments, analy
    are fast and a changed image or setting is never served stale.
 4. **Write the index** `dist/data/index.json`, the single file the web app loads, and copy the app
    into `dist/`. Its scripts and styles go into a folder named after a hash of their content, so
-   browsers never mix old and new files.
+   browsers never mix old and new files. The gallery page also lists every prompt, with a link to
+   its page, in a `<noscript>` element for browsers and search engines that do not run JavaScript.
 5. **Write the pages** ([`pages.mjs`](../scripts/lib/pages.mjs)): a static page for every prompt
    with its link-preview image (see [below](#prompt-pages-and-shared-links)), the gallery's link
    preview (a collage of the five newest prompts), `sitemap.xml`, the Atom feed `feed.xml`,
@@ -202,7 +203,8 @@ prompt, the tags and similar prompts, and it carries:
 
 - link-preview tags ([Open Graph](https://ogp.me/) and Twitter cards) with a 1200×630 image: the
   prompt's first image whole, over a blurred copy of itself;
-- structured data for search engines ([schema.org](https://schema.org/CreativeWork));
+- structured data for search engines ([schema.org](https://schema.org/CreativeWork)), and the tags
+  as keywords and [Open Graph article](https://ogp.me/#type_article) tags;
 - a short script in its `<head>` that forwards links ending in `#open` to the prompt in the app.
 
 A prompt that moves to another folder gets a new id, and so a new page address. Its old address

@@ -95,8 +95,10 @@ describe('build', () => {
 
   it('fills the HTML template and fingerprints the assets folder', async () => {
     const html = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
-    assert.doesNotMatch(html, /%(ASSETS|BUILD|TITLE|DESCRIPTION)%/);
+    assert.doesNotMatch(html, /%(ASSETS|BUILD|TITLE|DESCRIPTION)%|<!--%PROMPTS%-->/);
     assert.match(html, /<title>Test &lt;Prompts&gt;<\/title>/);
+    // Every prompt is listed for browsers and search engines that do not run the app.
+    assert.match(html, /<noscript>[^]*href="p\/girl\/night-kitchen\/"[^]*href="p\/girl\/01\/"/);
     const assets = html.match(/src="(assets\/[0-9a-f]{10})\/main\.js"/)?.[1];
     assert.ok(assets, 'main.js is referenced from a hashed folder');
     await fs.access(path.join(outDir, assets, 'styles.css'));
