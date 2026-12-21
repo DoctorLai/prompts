@@ -51,8 +51,21 @@ describe('static server', () => {
     assert.equal(await followed.text(), '<h1>page</h1>');
   });
 
-  it('answers 404 for missing files and rejects other methods', async () => {
-    assert.equal((await fetch(`${base}/missing.js`)).status, 404);
+  it('answers 404 for missing files, with the 404.html of the site when it has one', async () => {
+    const plain = await fetch(`${base}/missing.js`);
+    assert.deepEqual([plain.status, await plain.text()], [404, 'Not found']);
+    await fs.writeFile(path.join(dir, '404.html'), '<h1>lost</h1>');
+    try {
+      const page = await fetch(`${base}/p/${encodeURIComponent('深夜')}/old/`);
+      assert.equal(page.status, 404);
+      assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8');
+      assert.equal(await page.text(), '<h1>lost</h1>');
+    } finally {
+      await fs.rm(path.join(dir, '404.html'));
+    }
+  });
+
+  it('rejects other methods', async () => {
     assert.equal((await fetch(`${base}/`, { method: 'POST' })).status, 405);
   });
 

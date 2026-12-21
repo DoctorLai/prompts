@@ -1,4 +1,4 @@
-import { LANGUAGE_NAMES, categoryPath } from './catalog.js';
+import { LANGUAGE_NAMES, categoryPath, findMoved } from './catalog.js';
 import { createDisqusThread, disqusLanguage, isShortname } from './disqus.js';
 import { copyText, fill, h, highlight, icon, showToast } from './dom.js';
 import { defaultState, formatHash, galleryState, promptPagePath } from './route.js';
@@ -399,6 +399,12 @@ export function createDetail({
     }
     const found = catalog.byId.get(next.prompt);
     if (!found) {
+      // A link to a prompt that has since moved to another folder: follow it.
+      const moved = findMoved(index.prompts, next.prompt);
+      if (moved) {
+        navigate({ ...next, prompt: moved.id }, { replace: true });
+        return;
+      }
       showToast(t('toast.notFound', { id: next.prompt }));
       navigate(galleryState(next), { replace: true });
       return;

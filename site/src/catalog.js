@@ -42,6 +42,20 @@ function sharedDepth(a, b) {
 }
 
 /**
+ * The prompt that an old id refers to after the prompt moved to another folder. Moving keeps a
+ * prompt's name, so this is the only prompt with the same name (the last part of the id).
+ * @template {{id: string, slug: string}} Prompt
+ * @param {Prompt[]} prompts
+ * @param {string} id e.g. "girl/12" for the prompt that is now "girl/photo/home/12"
+ * @returns {Prompt | undefined} undefined when no prompt, or more than one, has that name
+ */
+export function findMoved(prompts, id) {
+  const name = id.slice(id.lastIndexOf('/') + 1);
+  const matches = prompts.filter((prompt) => prompt.slug === name);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+/**
  * Wrap data/index.json with search, filtering, faceting and sorting.
  * @param {object} index parsed data/index.json
  */

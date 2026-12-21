@@ -376,6 +376,71 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
 }
 
 /**
+ * 404.html, which GitHub Pages shows for every missing address of the site. The old address of a
+ * prompt that moved to another folder, such as "p/girl/12/", forwards to the prompt's new page
+ * (see findMoved in catalog.js); any other address gets a link back to the gallery.
+ * @param {{site: object, assetsDir: string}} options
+ * @returns {string}
+ */
+export function renderNotFoundPage({ site, assetsDir }) {
+  // Shown at the missing address, so relative links need the site's root folder as their base:
+  // the path of `url` on the deployed site, or "/" where the site is served from the root.
+  const sitePath = site.url ? new URL(site.url).pathname : '/';
+  return markup`<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      ${THEME_SCRIPT}
+      var base = document.createElement('base');
+      base.href = location.pathname.indexOf(${inlineJson(sitePath)}) === 0 ? ${inlineJson(sitePath)} : '/';
+      document.head.appendChild(base);
+      // Added here rather than in the markup, where it would be fetched before the base is set.
+      var styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = ${inlineJson(`${assetsDir}/styles.css`)};
+      document.head.appendChild(styles);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found · ${site.title}</title>
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="prompt-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./">${BRAND_MARK}<span class="brand-name">${site.title}</span></a>
+      </div>
+    </header>
+
+    <main class="page not-found">
+      <h1>Page not found</h1>
+      <p>This address does not exist. It may be mistyped, or the page may have moved.</p>
+      <p><a class="button primary" href="./">Open the gallery</a></p>
+    </main>
+    <script type="module">
+      try {
+        const id = /^p\\/(.+?)\\/?$/.exec(
+          decodeURIComponent(location.pathname.slice(new URL(document.baseURI).pathname.length)),
+        )?.[1];
+        if (id) {
+          const { findMoved } = await import(${inlineJson(`./${assetsDir}/catalog.js`)});
+          const { promptPagePath } = await import(${inlineJson(`./${assetsDir}/route.js`)});
+          const { prompts } = await (await fetch('data/index.json')).json();
+          const prompt = findMoved(prompts, id);
+          if (prompt) location.replace(promptPagePath(prompt.id) + location.hash);
+        }
+      } catch {
+        // Not a prompt that moved: stay on this page.
+      }
+    </script>
+  </body>
+</html>
+`.text;
+}
+
+/**
  * sitemap.xml: the gallery and every prompt page. Needs the site address.
  * @param {{site: object, prompts: object[]}} options
  * @returns {string}

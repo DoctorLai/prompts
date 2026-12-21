@@ -200,8 +200,8 @@ content/
 - A prompt's id is its path in `content/` without `.txt`, such as `girl/photo/home/night-kitchen`.
   It is part of the prompt's address, so moving a prompt to another folder (its `.txt` file
   together with its `.json` file and images) gives it a new address. It keeps its "added" date,
-  but links to the old address stop working, and favorites saved in browsers and its comments
-  stay with the old id.
+  and links to its old address still lead to it as long as no other prompt has the same name,
+  but favorites saved in browsers and its comments stay with the old id.
 - Files and folders whose names start with `_` or `.` are skipped, apart from `_category.json`:
   a folder such as `content/_drafts/` stays off the site.
 
@@ -260,9 +260,14 @@ title and the start of the prompt, and structured data.
   which this project site does not control.)
 - **[`feed.xml`](https://doctorlai.github.io/prompts/feed.xml)** is an Atom feed of the 50 newest
   prompts, each with its first image, for feed readers.
+- **`404.html`** is the page GitHub Pages shows for an address that does not exist, with a link
+  to the gallery. The old address of a prompt that moved to another folder forwards to its new
+  page instead, as long as no other prompt has the same name.
 
 The sitemap, the feed and the absolute addresses in link previews need the site's public address,
-`url` in [`site.config.json`](#site-settings); without it they are left out.
+`url` in [`site.config.json`](#site-settings); without it they are left out. The 404 page uses it
+to find the site's folder (`/prompts/`), and assumes the site is at the root of its host without
+it.
 
 ## Scripts
 

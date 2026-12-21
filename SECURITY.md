@@ -37,6 +37,8 @@ Out of scope:
   [GitHub](https://bounty.github.com/).
 - Problems inside Disqus, which provides the comments: please report those to
   [Disqus](https://disqus.com/). How this site loads Disqus is in scope.
+- Problems inside Google Analytics or Google AdSense: please report those to
+  [Google](https://bughunters.google.com/). How this site loads them is in scope.
 
 ## How the project limits risk
 

@@ -75,6 +75,7 @@ describe('scanContent', () => {
     await write('portraits/_drafts/draft.txt', 'not published');
     await write('portraits/.DS_Store');
     await write('landscapes/alps/peak.txt', 'In a folder without prompts of its own');
+    await write('landscapes/alps/peak.json', '{"cover": "peak-2.png"}');
     await write('landscapes/alps/peak.png');
     await write('README.md', '# notes');
     await write('loose.txt', 'not in a category');
@@ -134,12 +135,27 @@ describe('scanContent', () => {
       'error portraits/b.json',
       'error portraits/empty.txt',
       'warning empty-category',
+      'warning landscapes/alps/peak.txt',
       'warning loose.txt',
       'warning portraits/b.txt',
       'warning portraits/lonely.json',
       'warning portraits/notes.docx',
       'warning portraits/stray.png',
       'warning portraits/unused',
+    ]);
+    assert.ok(
+      diagnostics.items.some(({ message }) => message === 'Cover image "peak-2.png" not found'),
+    );
+  });
+
+  it('reports a missing content folder', async () => {
+    const missing = new Diagnostics();
+    const result = await scanContent(path.join(dir, 'nope'), missing, {
+      displayPath: () => 'nope',
+    });
+    assert.deepEqual(result, []);
+    assert.deepEqual(missing.errors, [
+      { level: 'error', message: 'Content directory not found', file: 'nope' },
     ]);
   });
 });

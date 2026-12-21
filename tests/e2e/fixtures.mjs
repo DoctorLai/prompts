@@ -86,3 +86,9 @@ export const promptHash = (id, query = '') =>
   `#/prompt/${id.split('/').map(encodeURIComponent).join('/')}${query}`;
 export const currentHash = (page) => page.evaluate(() => location.hash);
 export const searchBox = (page) => page.getByRole('searchbox', { name: 'Search prompts' });
+
+/** A prompt whose name no other prompt has, so links to its old addresses still find it. */
+export const uniquelyNamed = (index) =>
+  index.prompts.find(
+    (prompt) => index.prompts.filter((other) => other.slug === prompt.slug).length === 1,
+  );

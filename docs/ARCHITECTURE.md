@@ -62,9 +62,9 @@ site.config.json           Site settings: title, address, links, comments, analy
    browsers never mix old and new files.
 5. **Write the pages** ([`pages.mjs`](../scripts/lib/pages.mjs)): a static page for every prompt
    with its link-preview image (see [below](#prompt-pages-and-shared-links)), the gallery's link
-   preview (a collage of the five newest prompts), `sitemap.xml`, the Atom feed `feed.xml`, and
-   the web app manifest with icons rendered from `site/favicon.svg`. The sitemap, the feed and
-   the absolute addresses in link previews need the site's address (`url` in
+   preview (a collage of the five newest prompts), `sitemap.xml`, the Atom feed `feed.xml`,
+   `404.html`, and the web app manifest with icons rendered from `site/favicon.svg`. The sitemap,
+   the feed and the absolute addresses in link previews need the site's address (`url` in
    `site.config.json`) and are left out without it. The gallery and prompt pages share the
    optional Google Analytics and AdSense scripts in their `<head>`.
 
@@ -92,6 +92,7 @@ change.
 | `p/<category>/<name>/`            | The page of each prompt, e.g. `p/girl/photo/home/12/`          |
 | `sitemap.xml`, `feed.xml`         | For search engines and feed readers (only when `url` is set)   |
 | `manifest.webmanifest`, `icons/`  | For installing the site as an app                              |
+| `404.html`                        | Shown for missing addresses; forwards old prompt addresses     |
 
 Everything is a plain static file, so `dist/` can be served by GitHub Pages or any other static
 host, under any sub-path.
@@ -113,7 +114,7 @@ host, under any sub-path.
     // … the other keys of site.config.json
   },
   "categories": [
-    { "id": "girl", "parent": null, "title": "Girl", "description": "", "count": 24 },
+    { "id": "girl", "parent": null, "title": "Girl", "description": "", "count": 25 },
     {
       "id": "girl/illustration",
       "parent": "girl",
@@ -126,12 +127,12 @@ host, under any sub-path.
       "parent": "girl",
       "title": "Photography",
       "description": "",
-      "count": 22,
+      "count": 23,
     },
     /* … */
   ],
   "tags": [{ "id": "candid", "count": 12 } /* … */],
-  "languages": [{ "id": "zh-Hans", "count": 16 } /* … */],
+  "languages": [{ "id": "zh-Hans", "count": 17 } /* … */],
   "search": { "t2s": ["寫實…", "写实…"] }, // Traditional → Simplified pairs used by search
   "prompts": [
     {
@@ -203,6 +204,11 @@ prompt, the tags and similar prompts, and it carries:
   prompt's first image whole, over a blurred copy of itself;
 - structured data for search engines ([schema.org](https://schema.org/CreativeWork));
 - a short script in its `<head>` that forwards links ending in `#open` to the prompt in the app.
+
+A prompt that moves to another folder gets a new id, and so a new page address. Its old address
+then reaches `404.html`, which looks the prompt up by its name (`findMoved` in
+[`catalog.js`](../site/src/catalog.js)) and forwards to the new page; the app does the same for
+old `#/prompt/<id>` links. This works as long as no other prompt has the same name.
 
 The pages' own text (buttons, labels) is in English; the prompt keeps its language, marked with
 `lang` as in the app. The app itself shows the interface in the visitor's language.
