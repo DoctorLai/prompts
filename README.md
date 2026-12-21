@@ -24,7 +24,6 @@
 [![Open pull requests](https://img.shields.io/github/issues-pr/doctorlai/prompts)](https://github.com/doctorlai/prompts/pulls)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Privacy policy](https://img.shields.io/badge/privacy-policy-blue)](PRIVACY.md)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/doctorlai/prompts)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/y0btg5r)
 
 A searchable, multilingual gallery of AI image-generation prompts and the images they produced.
@@ -378,6 +377,7 @@ explains the content guidelines, how to open a pull request (in the browser or w
 checks that run on it. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 - Questions and problems: [SUPPORT.md](SUPPORT.md)
+- Questions about the code: [Ask DeepWiki](https://deepwiki.com/doctorlai/prompts)
 - Security issues: [SECURITY.md](SECURITY.md) (please report privately)
 - What the site stores and sends: [PRIVACY.md](PRIVACY.md)
 - Release notes: [CHANGELOG.md](CHANGELOG.md)
