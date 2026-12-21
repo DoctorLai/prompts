@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createCatalog } from '../../site/src/catalog.js';
+import { categoryPath, createCatalog } from '../../site/src/catalog.js';
 import { defaultState } from '../../site/src/route.js';
 import { createNormalizer } from '../../site/src/search.js';
 import { loadChineseMaps, subsetForCorpus } from './chinese.mjs';
@@ -122,6 +122,27 @@ function countValues(values) {
   return [...counts]
     .map(([id, count]) => ({ id, count }))
     .sort((a, b) => b.count - a.count || naturalCompare(a.id, b.id));
+}
+
+/**
+ * The categories of the index, in the order of `scanContent`. `count` includes the prompts in
+ * sub-folders, as the gallery's category filter does.
+ * @param {import('./content.mjs').Category[]} categories
+ */
+function describeCategories(categories) {
+  const counts = new Map();
+  for (const { id, prompts } of categories) {
+    for (const enclosing of categoryPath(id)) {
+      counts.set(enclosing, (counts.get(enclosing) ?? 0) + prompts.length);
+    }
+  }
+  return categories.map(({ id, parent, title, description }) => ({
+    id,
+    parent,
+    title,
+    description,
+    count: counts.get(id),
+  }));
 }
 
 const isWithin = (child, parent) => {
@@ -277,12 +298,7 @@ export async function build({
         sha: null,
       },
       site: config,
-      categories: categories.map(({ id, title, description, prompts: list }) => ({
-        id,
-        title,
-        description,
-        count: list.length,
-      })),
+      categories: describeCategories(categories),
       tags: countValues(prompts.flatMap((p) => p.tags)),
       languages: countValues(prompts.map((p) => p.language)),
       search: { t2s: subsetForCorpus(chinese.t2s, corpusChars) },

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/doctorlai/prompts/blob/main/schema/prompt.schema.json",
   "title": "Prompt metadata",
-  "description": "Optional sidecar for content/<category>/<id>.txt, stored as content/<category>/<id>.json. Every field is optional.",
+  "description": "Optional sidecar for content/<category>/<name>.txt, stored next to it as content/<category>/<name>.json. The category can be a nested folder such as girl/photo. Every field is optional.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

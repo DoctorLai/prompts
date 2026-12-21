@@ -15,10 +15,11 @@ gallery or add prompts, see the [README](../README.md) and [CONTRIBUTING.md](../
 
 ```text
 content/                   Prompts and images: the source of truth
-  girl/                    One folder per category
-    01.txt                 Prompt text
-    01.png                 Its image(s)
-    01.json                Optional metadata (title, tags, notes, …)
+  girl/                    One folder per category; folders inside it are sub-categories
+    photo/studio/          …nested as deep as needed (the category girl/photo/studio)
+      01.txt               Prompt text
+      01.png               Its image(s)
+      01.json              Optional metadata (title, tags, notes, …)
 site/                      The web app: plain HTML, CSS and ES modules (no framework)
   index.html               The page, with placeholders the build fills in
   src/                     Scripts and styles
@@ -44,8 +45,9 @@ site.config.json           Site settings: title, address, links, comments, analy
 `dist/`:
 
 1. **Scan and validate** ([`content.mjs`](../scripts/lib/content.mjs),
-   [`metadata.mjs`](../scripts/lib/metadata.mjs)). Pair images with prompts and check the
-   metadata and `site.config.json`. Errors (such as invalid JSON or an unknown field) stop the
+   [`metadata.mjs`](../scripts/lib/metadata.mjs)). Walk the category folders and the folders
+   nested in them, pair the images with the prompts of each folder, and check the metadata and
+   `site.config.json`. Errors (such as invalid JSON or an unknown field) stop the
    build before anything is written; warnings (such as a prompt without images yet) are reported
    but do not. Inside GitHub Actions both also become annotations on the files.
 2. **Describe.** Detect each prompt's language and aspect ratio, and read its "added" date from
@@ -84,10 +86,10 @@ change.
 | `assets/<hash>/`                  | Its scripts and styles; the folder name changes with them      |
 | `lang/<code>.json`                | Interface translations                                         |
 | `data/index.json`                 | The index: every prompt, with its images, tags and dates       |
-| `media/<category>/`               | The original images                                            |
+| `media/<category>/`               | The original images, in the same folders as in `content/`      |
 | `media/thumbs/`, `media/display/` | WebP thumbnails (600×800) and display images (at most 1600 px) |
 | `media/cards/`                    | Link-preview images (1200×630 JPEG)                            |
-| `p/<category>/<name>/`            | The page of each prompt                                        |
+| `p/<category>/<name>/`            | The page of each prompt, e.g. `p/girl/photo/home/12/`          |
 | `sitemap.xml`, `feed.xml`         | For search engines and feed readers (only when `url` is set)   |
 | `manifest.webmanifest`, `icons/`  | For installing the site as an app                              |
 
@@ -110,13 +112,32 @@ host, under any sub-path.
     "branch": "main",
     // … the other keys of site.config.json
   },
-  "categories": [{ "id": "girl", "title": "Girl", "description": "", "count": 16 }],
-  "tags": [{ "id": "candid", "count": 10 } /* … */],
-  "languages": [{ "id": "zh-Hans", "count": 11 } /* … */],
+  "categories": [
+    { "id": "girl", "parent": null, "title": "Girl", "description": "", "count": 24 },
+    {
+      "id": "girl/illustration",
+      "parent": "girl",
+      "title": "Illustration",
+      "description": "",
+      "count": 2,
+    },
+    {
+      "id": "girl/photo",
+      "parent": "girl",
+      "title": "Photography",
+      "description": "",
+      "count": 22,
+    },
+    /* … */
+  ],
+  "tags": [{ "id": "candid", "count": 12 } /* … */],
+  "languages": [{ "id": "zh-Hans", "count": 16 } /* … */],
   "search": { "t2s": ["寫實…", "写实…"] }, // Traditional → Simplified pairs used by search
   "prompts": [
     {
-      "id": "girl/12",
+      "id": "girl/photo/home/12",
+      "category": "girl/photo/home",
+      "slug": "12",
       "title": "Vintage apartment photo series (six poses)",
       "text": "成年东亚女性，…",
       "tags": ["series", "fashion" /* … */],
@@ -124,7 +145,7 @@ host, under any sub-path.
       "language": "zh-Hans",
       "aspectRatio": null,
       "added": "2026-09-10T08:42:27.000Z",
-      "path": "content/girl/12.txt",
+      "path": "content/girl/photo/home/12.txt",
       "images": [
         {
           "file": "12-1.jpg",
@@ -132,7 +153,7 @@ host, under any sub-path.
           "width": 1122,
           "height": 1402,
           "bytes": 119839,
-          "src": "media/girl/12-1.jpg",
+          "src": "media/girl/photo/home/12-1.jpg",
           "thumb": { "src": "media/thumbs/….webp", "width": 600, "height": 800 },
           "display": { "src": "media/display/….webp", "width": 1122, "height": 1402 },
         },
@@ -142,20 +163,27 @@ host, under any sub-path.
 }
 ```
 
+Category ids are folder paths below `content/`, and a prompt's id is its category's id followed
+by its name, so `content/girl/photo/home/night-kitchen.txt` has the id
+`girl/photo/home/night-kitchen` in the category `girl/photo/home`. `categories` lists every
+folder that holds prompts, directly or in a sub-folder, depth first: each folder comes before its
+sub-folders (`parent`, null at the top level). Its `count` includes the prompts in the
+sub-folders, as the category filter does.
+
 ## The web app
 
 The app in `site/` is plain HTML, CSS and ES modules, loaded by the browser as they are: no
 framework, no bundler and no runtime dependencies. It keeps its whole state in the URL hash, for
-example `#/?q=kitchen&tags=night` or `#/prompt/girl/12?image=3`, so every view can be bookmarked
-and shared, the back button works, and no server-side routing is needed.
+example `#/?q=kitchen&tags=night` or `#/prompt/girl/photo/home/12?image=3`, so every view can be
+bookmarked and shared, the back button works, and no server-side routing is needed.
 
 | Module                                   | Role                                                                                              |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `main.js`                                | Starts the app: loads the index and the translation, wires up the views and the URL               |
 | `route.js`                               | Reads and writes the URL hash                                                                     |
-| `catalog.js`                             | Search, filters, facet counts, sorting and "More like this" over the index                        |
+| `catalog.js`                             | Search, filters (a category includes its sub-folders), facet counts, sorting and "More like this" |
 | `search.js`                              | Normalizes text (case, width, Traditional → Simplified) and scores matches; the build uses it too |
-| `gallery.js`                             | The filters, the toolbar and the grid of cards                                                    |
+| `gallery.js`                             | The filters (categories one folder level per row), the toolbar and the grid of cards              |
 | `detail.js`                              | The prompt view: image viewer, prompt text, actions, similar prompts and comments                 |
 | `disqus.js`                              | Loads the Disqus thread of the open prompt and the comment counts                                 |
 | `i18n.js`                                | Translations, plural forms, and number and date formats                                           |
@@ -167,9 +195,9 @@ Text from the index is always inserted as text, never as HTML. Translations live
 
 ## Prompt pages and shared links
 
-Besides the app, the build writes a page for every prompt at `p/<category>/<name>/`, made by
-[`pages.mjs`](../scripts/lib/pages.mjs). It needs no JavaScript to show the images, the prompt,
-the tags and similar prompts, and it carries:
+Besides the app, the build writes a page for every prompt at `p/<category>/<name>/` (`p/<id>/`),
+made by [`pages.mjs`](../scripts/lib/pages.mjs). It needs no JavaScript to show the images, the
+prompt, the tags and similar prompts, and it carries:
 
 - link-preview tags ([Open Graph](https://ogp.me/) and Twitter cards) with a 1200×630 image: the
   prompt's first image whole, over a blurred copy of itself;
@@ -180,11 +208,11 @@ The pages' own text (buttons, labels) is in English; the prompt keeps its langua
 `lang` as in the app. The app itself shows the interface in the visitor's language.
 
 The app's **Share** and **Copy link** buttons hand out the page's address with `#open`, for
-example `https://doctorlai.github.io/prompts/p/girl/12/#open?image=3`. Chat apps and social
-networks ignore everything after the `#` and show a preview of the page; a person who opens the
-link is taken to `#/prompt/girl/12?image=3` in the app straight away. Every value the build writes
-into the pages, the sitemap and the feed is escaped, and JSON inside `<script>` cannot close the
-element.
+example `https://doctorlai.github.io/prompts/p/girl/photo/home/12/#open?image=3`. Chat apps and
+social networks ignore everything after the `#` and show a preview of the page; a person who
+opens the link is taken to `#/prompt/girl/photo/home/12?image=3` in the app straight away.
+Every value the build writes into the pages, the sitemap and the feed is escaped, and JSON
+inside `<script>` cannot close the element.
 
 ## Tests
 

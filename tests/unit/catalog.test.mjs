@@ -5,8 +5,8 @@ import { defaultState } from '../../site/src/route.js';
 
 const prompt = (id, overrides) => ({
   id,
-  category: id.split('/')[0],
-  slug: id.split('/')[1],
+  category: id.slice(0, id.lastIndexOf('/')),
+  slug: id.slice(id.lastIndexOf('/') + 1),
   title: id,
   text: '',
   tags: [],
@@ -83,6 +83,43 @@ describe('catalog.search', () => {
   });
 });
 
+describe('catalog.search in nested categories', () => {
+  const nested = createCatalog({
+    prompts: [
+      prompt('girl/01', { added: '2026-01-04T00:00:00Z' }),
+      prompt('girl/photo/02', { language: 'en', added: '2026-01-03T00:00:00Z' }),
+      prompt('girl/photo/night/03', { added: '2026-01-02T00:00:00Z' }),
+      // Starts like "girl" but is not inside it.
+      prompt('girls/04', { added: '2026-01-01T00:00:00Z' }),
+    ],
+  });
+  const searchNested = (patch) => nested.search({ ...defaultState(), ...patch });
+
+  it('includes the sub-folders of a category', () => {
+    assert.deepEqual(ids(searchNested({ category: 'girl' })), [
+      'girl/01',
+      'girl/photo/02',
+      'girl/photo/night/03',
+    ]);
+    assert.deepEqual(ids(searchNested({ category: 'girl/photo' })), [
+      'girl/photo/02',
+      'girl/photo/night/03',
+    ]);
+    assert.deepEqual(ids(searchNested({ category: 'girl/photo/night' })), ['girl/photo/night/03']);
+  });
+
+  it('counts every prompt in each category that encloses it', () => {
+    const result = searchNested({ category: 'girl/photo', lang: 'zh-Hans' });
+    assert.deepEqual(ids(result), ['girl/photo/night/03']);
+    assert.deepEqual(Object.fromEntries(result.facets.categories), {
+      girl: 2,
+      'girl/photo': 1,
+      'girl/photo/night': 1,
+      girls: 1,
+    });
+  });
+});
+
 describe('catalog.related', () => {
   const { related } = createCatalog({
     prompts: [
@@ -100,6 +137,23 @@ describe('catalog.related', () => {
     // b/1 shares 2 of 3 tags; the others 1 of 2, a/2 and a/3 in the same category.
     assert.deepEqual(relatedIds('a/1'), ['b/1', 'a/2', 'a/3', 'b/2']);
     assert.deepEqual(relatedIds('a/1', 2), ['b/1', 'a/2']);
+  });
+
+  it('prefers the closest nested category', () => {
+    const nested = createCatalog({
+      prompts: [
+        prompt('a/x/1', { tags: ['t'] }),
+        prompt('b/4', { tags: ['t'], added: '2026-01-09T00:00:00Z' }),
+        prompt('a/5', { tags: ['t'], added: '2026-01-08T00:00:00Z' }),
+        prompt('a/y/3', { tags: ['t'], added: '2026-01-07T00:00:00Z' }),
+        prompt('a/x/2', { tags: ['t'], added: '2026-01-02T00:00:00Z' }),
+      ],
+    });
+    // Same folder first, then the rest of "a" (newest first), then other categories.
+    assert.deepEqual(
+      nested.related('a/x/1').map((entry) => entry.prompt.id),
+      ['a/x/2', 'a/5', 'a/y/3', 'b/4'],
+    );
   });
 
   it('leaves out prompts without a shared tag', () => {

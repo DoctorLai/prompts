@@ -67,7 +67,15 @@ describe('scanContent', () => {
     await write('portraits/lonely.json', '{}');
     await write('portraits/notes.docx');
     await write('portraits/nested/c.txt', 'nested');
+    await write('portraits/nested/c.png');
+    await write('portraits/nested/deeper/_category.json', '{"title": "Deeper still"}');
+    await write('portraits/nested/deeper/d.txt', 'deeper');
+    await write('portraits/nested/deeper/d.png');
+    await write('portraits/unused/deeper/readme.md');
+    await write('portraits/_drafts/draft.txt', 'not published');
     await write('portraits/.DS_Store');
+    await write('landscapes/alps/peak.txt', 'In a folder without prompts of its own');
+    await write('landscapes/alps/peak.png');
     await write('README.md', '# notes');
     await write('loose.txt', 'not in a category');
     await write('empty-category/readme.md');
@@ -79,8 +87,7 @@ describe('scanContent', () => {
   afterAll(() => fs.rm(dir, { recursive: true, force: true }));
 
   it('reads categories, prompts, metadata and cover order', () => {
-    assert.equal(categories.length, 1);
-    const [category] = categories;
+    const category = categories.find(({ id }) => id === 'portraits');
     assert.equal(category.title, 'Portraits');
     assert.equal(category.description, 'Faces');
     assert.deepEqual(
@@ -96,8 +103,33 @@ describe('scanContent', () => {
     );
   });
 
+  it('reads nested folders as categories, each after the folder enclosing it', () => {
+    assert.deepEqual(
+      categories.map(({ id, parent, title, prompts }) => [
+        id,
+        parent,
+        title,
+        prompts.map((p) => p.slug),
+      ]),
+      [
+        ['landscapes', null, 'Landscapes', []],
+        ['landscapes/alps', 'landscapes', 'Alps', ['peak']],
+        ['portraits', null, 'Portraits', ['a', 'b']],
+        ['portraits/nested', 'portraits', 'Nested', ['c']],
+        ['portraits/nested/deeper', 'portraits/nested', 'Deeper still', ['d']],
+      ],
+    );
+    const [deeper] = categories.at(-1).prompts;
+    assert.equal(deeper.textPath, path.join(dir, 'portraits', 'nested', 'deeper', 'd.txt'));
+    assert.deepEqual(
+      deeper.images.map((i) => i.path),
+      [path.join(dir, 'portraits', 'nested', 'deeper', 'd.png')],
+    );
+  });
+
   it('reports every content problem with its file', () => {
     const found = diagnostics.items.map(({ level, file }) => `${level} ${file}`).sort();
+    // A folder without prompts anywhere inside is reported once, not once per sub-folder.
     assert.deepEqual(found, [
       'error portraits/b.json',
       'error portraits/empty.txt',
@@ -105,9 +137,9 @@ describe('scanContent', () => {
       'warning loose.txt',
       'warning portraits/b.txt',
       'warning portraits/lonely.json',
-      'warning portraits/nested',
       'warning portraits/notes.docx',
       'warning portraits/stray.png',
+      'warning portraits/unused',
     ]);
   });
 });

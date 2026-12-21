@@ -18,6 +18,7 @@ describe('route', () => {
     const states = [
       { ...defaultState(), q: '深夜 "night light"', tags: ['night', 'candid'], lang: 'zh-Hans' },
       { ...defaultState(), category: 'girl', sort: 'oldest', prompt: 'girl/12', image: 2 },
+      { ...defaultState(), category: 'girl/photo/夜', prompt: 'girl/photo/夜/12' },
       { ...defaultState(), prompt: 'my cat/日本 #1', q: 'a&b=c' },
       { ...defaultState(), favorites: true, sort: 'title' },
     ];

@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Nested categories: a folder inside a category folder is a sub-category, to any depth (for
+  example `content/girl/photo/home/`). The category filter shows the sub-categories of the
+  selected category in a row below it (right away when a level has only one category), a
+  category includes the prompts of its sub-categories, and the prompt view and the prompt pages
+  link every level (Girl › Photography › Home). Each folder can have its own `_category.json`.
 - Google Analytics and Google AdSense on the gallery and prompt pages. Each can be disabled
   independently in `site.config.json`. The [privacy policy](PRIVACY.md) describes what they load.
 - A page for every prompt (`p/<category>/<name>/`) that works without JavaScript, with link
@@ -25,6 +30,15 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- The prompts in `content/girl/` are sorted into sub-categories: Photography (Home, Office,
+  Outdoor and Studio) and Illustration. This changes their addresses: old links to a prompt,
+  favorites saved in browsers and existing comment threads no longer find it.
+- Every prompt has usage notes, shown above the prompt.
+- Folders inside a category folder are read as sub-categories instead of being ignored with a
+  warning. A folder without prompts is reported once, however deep its empty sub-folders go.
+- **More like this** prefers prompts from the closest category: the same folder, then the same
+  enclosing folders.
+- The README screenshots show the current gallery.
 - `npm start` and `npm run serve` redirect folder addresses without a final `/`, like GitHub
   Pages, and serve `.xml` and `.webmanifest` files with their content types.
 - `repository` in `site.config.json` must be an `https://` address, like the other links.

@@ -132,6 +132,12 @@ describe('checkContribution', () => {
     await write('cats/broken.txt', 'Broken');
     await write('cats/broken.json', meta('Broken'));
     await write('cats/broken.png', 'not really a png');
+    await write('cats/indoor/sleepy.txt', 'A new prompt in a nested category');
+    await write('cats/indoor/sleepy.json', meta('Sleepy'));
+    await write('cats/indoor/sleepy.png', await png(30, 60, 90));
+    await write('cats/Big Cats/lion.txt', 'A nested category with a bad folder name');
+    await write('cats/Big Cats/lion.json', meta('Lion'));
+    await write('cats/Big Cats/lion.png', await png(160, 110, 40));
     await write('cats/photo.heic', 'heic');
     await write('cats/plain.txt', 'Plain, edited');
     await fs.rm(file('cats/pair-1.png'));
@@ -140,8 +146,8 @@ describe('checkContribution', () => {
     await fs.rm(file('cats/gone.json'));
     git('add', '-A');
     git('commit', '--quiet', '-m', 'contribution');
-    await fs.mkdir(file('dogs'));
-    git('mv', 'content/cats/move-me.txt', 'content/cats/move-me.png', 'content/dogs/');
+    await fs.mkdir(file('dogs/puppies'), { recursive: true });
+    git('mv', 'content/cats/move-me.txt', 'content/cats/move-me.png', 'content/dogs/puppies/');
     await write('cats/draft.txt', 'Untracked draft');
 
     changes = listChanges(root, 'main');
@@ -164,7 +170,11 @@ describe('checkContribution', () => {
       'draft.txt': 'added',
       'move-me.txt': 'deleted',
     });
-    assert.equal(changes.get('content/dogs/move-me.txt'), 'modified', 'a move is not a new prompt');
+    assert.equal(
+      changes.get('content/dogs/puppies/move-me.txt'),
+      'modified',
+      'moving into a nested folder is not a new prompt',
+    );
   });
 
   it('summarizes the new and changed prompts', () => {
@@ -172,12 +182,14 @@ describe('checkContribution', () => {
     assert.deepEqual(summary.sort(), [
       'changed content/cats/pair.txt',
       'changed content/cats/plain.txt',
-      'changed content/dogs/move-me.txt',
+      'changed content/dogs/puppies/move-me.txt',
       'new content/cats/Bad Name.txt',
+      'new content/cats/Big Cats/lion.txt',
       'new content/cats/broken.txt',
       'new content/cats/copycat.txt',
       'new content/cats/draft.txt',
       'new content/cats/huge.txt',
+      'new content/cats/indoor/sleepy.txt',
       'new content/cats/no-meta.txt',
       'new content/cats/rainy-cafe.txt',
     ]);
@@ -196,6 +208,7 @@ describe('checkContribution', () => {
       'error content/cats/Bad Name-Two.PNG: Name "Bad Name-Two" should use lowercase letters, digits and hyphens, e.g. "bad-name-two"',
       'error content/cats/Bad Name-Two.PNG: Use a lowercase file extension (".png")',
       'error content/cats/Bad Name.txt: Name "Bad Name" should use lowercase letters, digits and hyphens, e.g. "bad-name"',
+      'error content/cats/Big Cats/lion.txt: Category folder "cats/Big Cats" should use lowercase letters, digits and hyphens, e.g. "cats/big-cats"',
       'error content/cats/broken.png: Unreadable image',
       'error content/cats/copycat.png: Same image as content/cats/tabby.png',
       'error content/cats/draft.txt: New prompts need a "title" in draft.json',
@@ -220,7 +233,7 @@ describe('checkContribution', () => {
       err,
       /^error +content\/cats\/copycat\.png: Same image as content\/cats\/tabby\.png$/m,
     );
-    assert.match(err, /✗ 13 problems to fix \(see CONTRIBUTING\.md\)\.$/);
+    assert.match(err, /✗ 14 problems to fix \(see CONTRIBUTING\.md\)\.$/);
   });
 });
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/doctorlai/prompts/blob/main/schema/category.schema.json",
   "title": "Category metadata",
-  "description": "Optional metadata for a category folder, stored as content/<category>/_category.json.",
+  "description": "Optional metadata for a category folder, stored in the folder as _category.json: content/<category>/_category.json, or content/<category>/<sub-category>/_category.json for a nested folder.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -10,7 +10,7 @@
       "type": "string"
     },
     "title": {
-      "description": "Display name. Defaults to the folder name in title case.",
+      "description": "Display name. Defaults to the folder name with its first letter capitalized and hyphens as spaces (night-scenes: \"Night scenes\").",
       "type": "string",
       "minLength": 1,
       "maxLength": 60

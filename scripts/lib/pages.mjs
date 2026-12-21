@@ -3,11 +3,12 @@
  * search engines, and for link previews in chat apps and social networks), head tags for
  * the gallery, sitemap.xml, the Atom feed and the web app manifest. All functions are pure.
  *
- * A prompt page lives at p/<category>/<slug>/. Opened with "#open" (the links the gallery's Share
- * button hands out) it forwards straight to the prompt in the gallery; search engines and link
- * previews ignore the "#", so they see the page itself.
+ * A prompt page lives at p/<id>/, e.g. p/girl/12/ or p/girl/photo/12/ for a nested category.
+ * Opened with "#open" (the links the gallery's Share button hands out) it forwards straight to
+ * the prompt in the gallery; search engines and link previews ignore the "#", so they see the
+ * page itself.
  */
-import { LANGUAGE_NAMES } from '../../site/src/catalog.js';
+import { LANGUAGE_NAMES, categoryPath } from '../../site/src/catalog.js';
 import { formatHash, promptPagePath } from '../../site/src/route.js';
 
 /** Already-built markup, inserted as is by `markup`. */
@@ -172,7 +173,8 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
   const app = `${root}${formatHash({ prompt: prompt.id })}`;
   const pageUrl = absolute(site, path);
   const description = summarize(prompt.text);
-  const category = index.categories.find((c) => c.id === prompt.category)?.title ?? prompt.category;
+  const categoryTitle = (id) =>
+    index.categories.find((c) => c.id === id)?.title ?? id.slice(id.lastIndexOf('/') + 1);
   const count = prompt.images.length;
 
   const structuredData = pageUrl
@@ -206,7 +208,10 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
   );
 
   const meta = [
-    markup`<a href="${root}${formatHash({ category: prompt.category })}">${category}</a>`,
+    markup`<span class="category-path">${categoryPath(prompt.category).map(
+      (id, i) =>
+        markup`${i ? markup`<span class="category-separator" aria-hidden="true">›</span>` : ''}<a href="${root}${formatHash({ category: id })}">${categoryTitle(id)}</a>`,
+    )}</span>`,
     markup`<a href="${root}${formatHash({ lang: prompt.language })}" lang="${prompt.language}"
               >${LANGUAGE_NAMES[prompt.language] ?? prompt.language}</a
             >`,

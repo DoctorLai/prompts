@@ -12,7 +12,7 @@ body:
     attributes:
       label: Prompt address
       description: Open the prompt on the site and copy the address, or link the file on GitHub.
-      placeholder: https://doctorlai.github.io/prompts/#/prompt/girl/03
+      placeholder: https://doctorlai.github.io/prompts/#/prompt/girl/photo/home/03
     validations:
       required: true
   - type: dropdown

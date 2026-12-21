@@ -1,4 +1,4 @@
-import { LANGUAGE_NAMES } from './catalog.js';
+import { LANGUAGE_NAMES, categoryPath } from './catalog.js';
 import { createDisqusThread, disqusLanguage, isShortname } from './disqus.js';
 import { copyText, fill, h, highlight, icon, showToast } from './dom.js';
 import { defaultState, formatHash, galleryState, promptPagePath } from './route.js';
@@ -103,6 +103,21 @@ export function createDetail({
   /** Link to the gallery filtered by one facet value, keeping only the sort order. */
   const filterLink = (patch) => formatHash({ ...defaultState(), sort: state.sort, ...patch });
 
+  /** The prompt's category as a path of links ("Girl › Photo"), each showing that category. */
+  function categoryLinks(id) {
+    const links = categoryPath(id).flatMap((categoryId, i) => [
+      i > 0 ? h('span', { class: 'category-separator', 'aria-hidden': 'true', text: '›' }) : null,
+      h('a', {
+        href: filterLink({ category: categoryId }),
+        dir: 'auto',
+        text:
+          index.categories.find((category) => category.id === categoryId)?.title ??
+          categoryId.slice(categoryId.lastIndexOf('/') + 1),
+      }),
+    ]);
+    return h('span', { class: 'category-path' }, ...links);
+  }
+
   function step(delta) {
     const target = list[position() + delta];
     if (target) go({ prompt: target.prompt.id, image: null });
@@ -203,17 +218,12 @@ export function createDetail({
 
   function renderPrompt(terms) {
     const { prompt } = entry;
-    const category = index.categories.find((c) => c.id === prompt.category);
     const count = prompt.images.length;
 
     fill(ui.title, highlight(prompt.title, findRanges(entry.nTitle, terms)));
     fill(
       ui.meta,
-      h('a', {
-        href: filterLink({ category: prompt.category }),
-        dir: 'auto',
-        text: category?.title ?? prompt.category,
-      }),
+      categoryLinks(prompt.category),
       h('a', {
         href: filterLink({ lang: prompt.language }),
         lang: prompt.language,

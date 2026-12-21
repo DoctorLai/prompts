@@ -23,6 +23,25 @@ const SORTERS = {
 const countInto = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
 
 /**
+ * A category and the categories enclosing it, outermost first. Category ids are folder paths,
+ * so "girl/photo/night" lies in "girl/photo", which lies in "girl".
+ * @param {string} id
+ * @returns {string[]} e.g. ["girl", "girl/photo", "girl/photo/night"]
+ */
+export function categoryPath(id) {
+  const parts = id.split('/');
+  return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
+}
+
+/** How many enclosing folders two categories share: girl/photo and girl/art share 1. */
+function sharedDepth(a, b) {
+  const [x, y] = [a.split('/'), b.split('/')];
+  let depth = 0;
+  while (depth < x.length && x[depth] === y[depth]) depth += 1;
+  return depth;
+}
+
+/**
  * Wrap data/index.json with search, filtering, faceting and sorting.
  * @param {object} index parsed data/index.json
  */
@@ -30,6 +49,7 @@ export function createCatalog(index) {
   const normalize = createNormalizer(index.search?.t2s);
   const entries = index.prompts.map((prompt) => ({
     prompt,
+    categories: categoryPath(prompt.category),
     nTitle: normalize(prompt.title),
     nTags: prompt.tags.map(normalize),
     nText: normalize(prompt.text),
@@ -49,8 +69,9 @@ export function createCatalog(index) {
   /**
    * Run a search. Each facet's counts ignore that facet's own selection (so you can see what
    * switching would give), except tags, which combine with AND and count within the results.
-   * The favorites toggle works like a facet too: `facets.favorites` counts the favorites among
-   * the results the other filters give.
+   * A category includes its sub-folders, so a prompt counts towards every category enclosing
+   * it. The favorites toggle works like a facet too: `facets.favorites` counts the favorites
+   * among the results the other filters give.
    * @param {import('./route.js').State} state
    * @param {{favorites?: {has: (id: string) => boolean}}} [options]
    */
@@ -63,7 +84,7 @@ export function createCatalog(index) {
       if (score >= 0) matched.push({ ...entry, score });
     }
 
-    const inCategory = (e) => !state.category || e.prompt.category === state.category;
+    const inCategory = (e) => !state.category || e.categories.includes(state.category);
     const inLanguage = (e) => !state.lang || e.prompt.language === state.lang;
     const hasTags = (e) => state.tags.every((tag) => e.prompt.tags.includes(tag));
     const isFavorite = (e) => favorites.has(e.prompt.id);
@@ -79,7 +100,9 @@ export function createCatalog(index) {
       const tagged = hasTags(entry);
       const favorite = isFavorite(entry);
       const kept = !state.favorites || favorite;
-      if (language && tagged && kept) countInto(categories, entry.prompt.category);
+      if (language && tagged && kept) {
+        for (const id of entry.categories) countInto(categories, id);
+      }
       if (category && tagged && kept) countInto(languages, entry.prompt.language);
       if (category && language && tagged && favorite) favoriteCount += 1;
       if (category && language && tagged && kept) {
@@ -98,8 +121,9 @@ export function createCatalog(index) {
   }
 
   /**
-   * The prompts most similar to `id`: by shared tags (relative to all their tags), then the same
-   * category, then the newest. Prompts without a shared tag are left out.
+   * The prompts most similar to `id`: by shared tags (relative to all their tags), then the
+   * closest category (the most enclosing folders in common), then the newest. Prompts without a
+   * shared tag are left out.
    * @param {string} id
    * @param {number} [limit]
    */
@@ -115,14 +139,12 @@ export function createCatalog(index) {
       matches.push({
         entry: other,
         similarity: shared / new Set([...tags, ...other.prompt.tags]).size,
-        sameCategory: other.prompt.category === entry.prompt.category ? 1 : 0,
+        closeness: sharedDepth(other.prompt.category, entry.prompt.category),
       });
     }
     matches.sort(
       (a, b) =>
-        b.similarity - a.similarity ||
-        b.sameCategory - a.sameCategory ||
-        newestFirst(a.entry, b.entry),
+        b.similarity - a.similarity || b.closeness - a.closeness || newestFirst(a.entry, b.entry),
     );
     return matches.slice(0, limit).map((match) => match.entry);
   }
