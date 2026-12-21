@@ -163,7 +163,7 @@ a real calendar date.
 ```json
 {
   "title": "Midnight kitchen in the fridge light",
-  "tags": ["iphone-snapshot", "candid", "kitchen", "night"],
+  "tags": ["iphone-snapshot", "candid", "home", "kitchen", "night", "手机随拍", "抓拍", "居家"],
   "notes": "Optional usage tip shown above the prompt."
 }
 ```
