@@ -35,8 +35,8 @@ server and no account needed; comments are hosted by [Disqus](https://disqus.com
 **Live site:** <https://doctorlai.github.io/prompts/>
 
 <p align="center">
-  <img src="docs/images/gallery.webp" width="76%" alt="The gallery in the dark theme: the search box, language and tag filters, and cards with each prompt's image, title, the start of the prompt and its tags" />
-  <img src="docs/images/prompt-mobile.webp" width="22%" alt="A prompt opened on a phone: its image, the category, language, aspect ratio and date, the title, the tags and its usage notes" />
+  <img src="docs/images/gallery.webp" width="76%" alt="The gallery in the dark theme: the search box, the category filter with its sub-categories, the language and tag filters, and cards with each prompt's image, title, the start of the prompt and its tags" />
+  <img src="docs/images/prompt-mobile.webp" width="22%" alt="A prompt opened on a phone: its image, its category path, language, aspect ratio and date, the title, the tags and its usage notes" />
 </p>
 
 ## Contents
@@ -181,21 +181,23 @@ related prompts:
 ```text
 content/
   girl/                       category "Girl"
-    14.txt                    the prompt girl/14
+    illustration/             sub-category of "Girl"
+      ugly-drawing.txt        the prompt girl/illustration/ugly-drawing
     photo/                    sub-category of "Girl"
       _category.json          optional: {"title": "Photography", "description": "…"}
-      night/                  sub-category of "Photography"
-        night-kitchen.txt     the prompt girl/photo/night/night-kitchen
+      home/                   sub-category of "Photography"
+        night-kitchen.txt     the prompt girl/photo/home/night-kitchen
 ```
 
 - The gallery's **Category** filter lists the top-level categories. Choosing one shows its
   sub-categories in a row below, and so on; choosing the selected one again goes back up a
-  level. A category includes the prompts of all its sub-categories, and the prompt view links
-  every level, e.g. Girl › Photography › Night.
-- A category is named after its folder (`night` → "Night"), unless an optional `_category.json`
+  level. Where a level has only one category, as `girl/` is here, its sub-categories show right
+  away. A category includes the prompts of all its sub-categories, and the prompt view links
+  every level, e.g. Girl › Photography › Home.
+- A category is named after its folder (`home` → "Home"), unless an optional `_category.json`
   in the folder sets a `title` (and a `description`). VS Code validates these files against
   [`schema/category.schema.json`](schema/category.schema.json).
-- A prompt's id is its path in `content/` without `.txt`, such as `girl/photo/night/night-kitchen`.
+- A prompt's id is its path in `content/` without `.txt`, such as `girl/photo/home/night-kitchen`.
   It is part of the prompt's address, so moving a prompt to another folder (its `.txt` file
   together with its `.json` file and images) gives it a new address. It keeps its "added" date,
   but links to the old address stop working, and favorites saved in browsers and its comments
@@ -243,15 +245,14 @@ request: see [Translating the interface](CONTRIBUTING.md#translating-the-interfa
 ## Sharing, search engines and feeds
 
 Besides the app, the build writes a page for every prompt at `p/<category>/<name>/`, for example
-<https://doctorlai.github.io/prompts/p/girl/12/> (a prompt in a sub-category, such as
-`content/girl/photo/12.txt`, gets `p/girl/photo/12/`). It shows the images, the prompt and similar
-prompts without needing JavaScript, and it carries what chat apps, social networks and search
-engines look for: a 1200×630 preview image, the title and the start of the prompt, and
-structured data.
+<https://doctorlai.github.io/prompts/p/girl/photo/home/12/> for `content/girl/photo/home/12.txt`.
+It shows the images, the prompt and similar prompts without needing JavaScript, and it carries
+what chat apps, social networks and search engines look for: a 1200×630 preview image, the
+title and the start of the prompt, and structured data.
 
 - **Share** and **Copy link** in the prompt view hand out the address of that page with `#open`,
-  e.g. `…/p/girl/12/#open?image=3`. Link previews ignore the part after `#` and show the page;
-  people who open the link go straight to the prompt (and image) in the gallery.
+  e.g. `…/p/girl/photo/home/12/#open?image=3`. Link previews ignore the part after `#` and show
+  the page; people who open the link go straight to the prompt (and image) in the gallery.
 - **[`sitemap.xml`](https://doctorlai.github.io/prompts/sitemap.xml)** lists the gallery and every
   prompt page. To get the prompts into Google sooner, add the site to
   [Google Search Console](https://search.google.com/search-console) and submit the sitemap there.
@@ -333,9 +334,10 @@ sub-path.
 Both Google scripts are enabled here on the gallery and every prompt page. To disable either
 one, set its switch to `false` (or omit it) and rebuild. You can keep the client ID in place.
 
-Each prompt has its own Disqus thread, named `prompt/<id>` (for example `prompt/girl/12`), so its
-comments stay with it when the site moves. Moving the prompt to another folder changes its id,
-and so starts a new thread (see [Categories](#categories)). Moderate the comments in the
+Each prompt has its own Disqus thread, named `prompt/<id>` (for example
+`prompt/girl/photo/home/12`), so its comments stay with it when the site moves. Moving the
+prompt to another folder changes its id, and so starts a new thread (see
+[Categories](#categories)). Moderate the comments in the
 [Disqus admin](https://disqus.com/admin/), and under **Settings → Advanced → Trusted Domains**
 add `doctorlai.github.io` (plus `localhost` and `127.0.0.1` to see the comments when testing) so
 that other sites cannot show them.
@@ -347,7 +349,7 @@ each prompt's language and aspect ratio, reads the "added" dates from git histor
 thumbnails and display images (cached in `.cache/`), and writes the JSON index the app loads,
 the prompt pages, the sitemap, the feed and the app icons. The web app is plain HTML, CSS and ES
 modules without a framework. It keeps its whole state in the URL hash (`#/?q=kitchen&tags=night`
-or `#/prompt/girl/12?image=3`), so it works on any static host, under any sub-path.
+or `#/prompt/girl/photo/home/12?image=3`), so it works on any static host, under any sub-path.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the repository layout, the build steps,
 the generated files, the index format and the modules of the web app.

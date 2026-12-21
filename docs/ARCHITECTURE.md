@@ -16,9 +16,10 @@ gallery or add prompts, see the [README](../README.md) and [CONTRIBUTING.md](../
 ```text
 content/                   Prompts and images: the source of truth
   girl/                    One folder per category; folders inside it are sub-categories
-    01.txt                 Prompt text
-    01.png                 Its image(s)
-    01.json                Optional metadata (title, tags, notes, …)
+    photo/studio/          …nested as deep as needed (the category girl/photo/studio)
+      01.txt               Prompt text
+      01.png               Its image(s)
+      01.json              Optional metadata (title, tags, notes, …)
 site/                      The web app: plain HTML, CSS and ES modules (no framework)
   index.html               The page, with placeholders the build fills in
   src/                     Scripts and styles
@@ -88,7 +89,7 @@ change.
 | `media/<category>/`               | The original images, in the same folders as in `content/`      |
 | `media/thumbs/`, `media/display/` | WebP thumbnails (600×800) and display images (at most 1600 px) |
 | `media/cards/`                    | Link-preview images (1200×630 JPEG)                            |
-| `p/<category>/<name>/`            | The page of each prompt, e.g. `p/girl/12/`, `p/girl/photo/12/` |
+| `p/<category>/<name>/`            | The page of each prompt, e.g. `p/girl/photo/home/12/`          |
 | `sitemap.xml`, `feed.xml`         | For search engines and feed readers (only when `url` is set)   |
 | `manifest.webmanifest`, `icons/`  | For installing the site as an app                              |
 
@@ -111,14 +112,31 @@ host, under any sub-path.
     "branch": "main",
     // … the other keys of site.config.json
   },
-  "categories": [{ "id": "girl", "parent": null, "title": "Girl", "description": "", "count": 24 }],
+  "categories": [
+    { "id": "girl", "parent": null, "title": "Girl", "description": "", "count": 24 },
+    {
+      "id": "girl/illustration",
+      "parent": "girl",
+      "title": "Illustration",
+      "description": "",
+      "count": 2,
+    },
+    {
+      "id": "girl/photo",
+      "parent": "girl",
+      "title": "Photography",
+      "description": "",
+      "count": 22,
+    },
+    /* … */
+  ],
   "tags": [{ "id": "candid", "count": 12 } /* … */],
   "languages": [{ "id": "zh-Hans", "count": 16 } /* … */],
   "search": { "t2s": ["寫實…", "写实…"] }, // Traditional → Simplified pairs used by search
   "prompts": [
     {
-      "id": "girl/12",
-      "category": "girl",
+      "id": "girl/photo/home/12",
+      "category": "girl/photo/home",
       "slug": "12",
       "title": "Vintage apartment photo series (six poses)",
       "text": "成年东亚女性，…",
@@ -127,7 +145,7 @@ host, under any sub-path.
       "language": "zh-Hans",
       "aspectRatio": null,
       "added": "2026-09-10T08:42:27.000Z",
-      "path": "content/girl/12.txt",
+      "path": "content/girl/photo/home/12.txt",
       "images": [
         {
           "file": "12-1.jpg",
@@ -135,7 +153,7 @@ host, under any sub-path.
           "width": 1122,
           "height": 1402,
           "bytes": 119839,
-          "src": "media/girl/12-1.jpg",
+          "src": "media/girl/photo/home/12-1.jpg",
           "thumb": { "src": "media/thumbs/….webp", "width": 600, "height": 800 },
           "display": { "src": "media/display/….webp", "width": 1122, "height": 1402 },
         },
@@ -146,8 +164,8 @@ host, under any sub-path.
 ```
 
 Category ids are folder paths below `content/`, and a prompt's id is its category's id followed
-by its name, so `content/girl/photo/night/night-kitchen.txt` has the id
-`girl/photo/night/night-kitchen` in the category `girl/photo/night`. `categories` lists every
+by its name, so `content/girl/photo/home/night-kitchen.txt` has the id
+`girl/photo/home/night-kitchen` in the category `girl/photo/home`. `categories` lists every
 folder that holds prompts, directly or in a sub-folder, depth first: each folder comes before its
 sub-folders (`parent`, null at the top level). Its `count` includes the prompts in the
 sub-folders, as the category filter does.
@@ -156,8 +174,8 @@ sub-folders, as the category filter does.
 
 The app in `site/` is plain HTML, CSS and ES modules, loaded by the browser as they are: no
 framework, no bundler and no runtime dependencies. It keeps its whole state in the URL hash, for
-example `#/?q=kitchen&tags=night` or `#/prompt/girl/12?image=3`, so every view can be bookmarked
-and shared, the back button works, and no server-side routing is needed.
+example `#/?q=kitchen&tags=night` or `#/prompt/girl/photo/home/12?image=3`, so every view can be
+bookmarked and shared, the back button works, and no server-side routing is needed.
 
 | Module                                   | Role                                                                                              |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -190,11 +208,11 @@ The pages' own text (buttons, labels) is in English; the prompt keeps its langua
 `lang` as in the app. The app itself shows the interface in the visitor's language.
 
 The app's **Share** and **Copy link** buttons hand out the page's address with `#open`, for
-example `https://doctorlai.github.io/prompts/p/girl/12/#open?image=3`. Chat apps and social
-networks ignore everything after the `#` and show a preview of the page; a person who opens the
-link is taken to `#/prompt/girl/12?image=3` in the app straight away. Every value the build writes
-into the pages, the sitemap and the feed is escaped, and JSON inside `<script>` cannot close the
-element.
+example `https://doctorlai.github.io/prompts/p/girl/photo/home/12/#open?image=3`. Chat apps and
+social networks ignore everything after the `#` and show a preview of the page; a person who
+opens the link is taken to `#/prompt/girl/photo/home/12?image=3` in the app straight away.
+Every value the build writes into the pages, the sitemap and the feed is escaped, and JSON
+inside `<script>` cannot close the element.
 
 ## Tests
 

@@ -77,9 +77,9 @@ content/girl/
 
 1. Prepare the files on your computer and name them as described above.
 2. Click **Fork** at the top of this repository's page to copy it to your account.
-3. In your fork, open the category folder (for example `content/girl`), choose **Add file → Upload
-   files** and drop all your files. You can also write the `.txt` and `.json` files in the
-   browser with **Add file → Create new file**.
+3. In your fork, open the category folder (for example `content/girl/photo/home`), choose **Add
+   file → Upload files** and drop all your files. You can also write the `.txt` and `.json` files
+   in the browser with **Add file → Create new file**.
 4. Commit the files with a short message such as "Add rainy-cafe prompt".
 5. On your fork's main page, choose **Contribute → Open pull request**, fill in the checklist and
    create the pull request.

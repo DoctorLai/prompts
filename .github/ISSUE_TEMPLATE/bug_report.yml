@@ -13,7 +13,7 @@ body:
       label: What happened?
       description: What did you do, what did you expect, and what happened instead?
       placeholder: |
-        1. Open https://doctorlai.github.io/prompts/#/prompt/girl/03
+        1. Open https://doctorlai.github.io/prompts/#/prompt/girl/photo/home/03
         2. Press C
         3. Nothing is copied
     validations:
