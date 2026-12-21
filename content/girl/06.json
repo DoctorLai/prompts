@@ -1,4 +1,5 @@
 {
   "title": "Waiting by the front door at dusk",
-  "tags": ["iphone-snapshot", "candid", "home", "living-room", "evening", "full-body"]
+  "tags": ["iphone-snapshot", "candid", "home", "living-room", "evening", "full-body"],
+  "notes": "Ends with a 反向限制 list of things to avoid. If your tool has a separate negative-prompt field, move that list there and keep the rest as the prompt."
 }
