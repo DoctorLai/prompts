@@ -36,12 +36,13 @@ Pull requests that do not follow these rules will be closed.
 
 ## What to submit
 
-Each prompt is a small set of files in a category folder under [`content/`](content):
+Each prompt is a small set of files in a category folder (or a sub-folder of one) under
+[`content/`](content):
 
 ```text
 content/girl/
   rainy-cafe.txt       the prompt, exactly as you used it
-  rainy-cafe.json      its title and tags (required for new prompts)
+  rainy-cafe.json      its title, tags and notes (a title and tags are required for new prompts)
   rainy-cafe.jpg       one image…
   rainy-cafe-1.jpg     …or several: rainy-cafe-1.jpg, rainy-cafe-2.jpg, …
 ```
@@ -50,18 +51,21 @@ content/girl/
   `rainy_cafe`. Other scripts are fine too (`深夜-厨房`). Images start with the prompt's name,
   optionally followed by `-` and a label, usually a number.
 - **Category:** put the prompt in an existing folder when one fits. A new folder creates a new
-  category (same naming rules).
+  category, and a folder inside another one a sub-category (`content/girl/photo/`); folder names
+  follow the same naming rules.
 - **Prompt text:** any language, saved as UTF-8. Keep placeholders such as `【…】` and explain how to
   fill them in under `notes`.
 - **Images:** `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif` or `.avif`, **at most 10 MB each** and each one
   different. JPEG or WebP files are usually much smaller than PNG.
-- **Metadata:** the `.json` file needs a `title` and at least one tag:
+- **Metadata:** the `.json` file needs a `title` and at least one tag. Please add `notes` too: a
+  sentence or two on using the prompt, such as how to fill in its placeholders or what to change
+  for variations.
 
   ```json
   {
     "title": "Rainy cafe by the window",
     "tags": ["cafe", "candid", "daylight"],
-    "notes": "Optional: tips for using the prompt."
+    "notes": "Change the drink and the weather in the first sentence to make variations."
   }
   ```
 

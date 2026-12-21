@@ -102,6 +102,57 @@ test('tag chips filter the gallery and survive a reload', async ({ page, index }
   await expect(page.locator('.card')).toHaveCount(index.prompts.length);
 });
 
+test('drills down into nested categories and back up', async ({ page, index }) => {
+  test.skip(index.prompts.length < 2, 'needs two prompts');
+  const [first, second] = index.prompts;
+  const top = first.category.split('/')[0];
+  const sub = `${top}/e2e-sub`;
+  const deeper = `${sub}/e2e-deeper`;
+  // Move two prompts into nested folders, only in the index this page loads.
+  await page.route('**/data/index.json*', async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.prompts.find((p) => p.id === first.id).category = sub;
+    json.prompts.find((p) => p.id === second.id).category = deeper;
+    json.categories.splice(
+      json.categories.findIndex((c) => c.id === top) + 1,
+      0,
+      { id: sub, parent: top, title: 'E2E sub', description: '', count: 2 },
+      { id: deeper, parent: sub, title: 'E2E deeper', description: '', count: 1 },
+    );
+    await route.fulfill({ response, json });
+  });
+  const chip = (value) => page.locator(`#facet-category .chip[data-value="${value}"]`);
+  const cards = page.locator('.card');
+  const hashFor = (category) => `#/?${new URLSearchParams({ category })}`;
+
+  await page.goto('./');
+  await expect(chip(sub)).toHaveCount(0);
+  await chip(top).click();
+  await expect.poll(() => currentHash(page)).toBe(hashFor(top));
+  await chip(sub).click();
+  await expect(cards).toHaveCount(2);
+  await expect(chip(top)).toHaveAttribute('aria-pressed', 'true');
+  await expect(chip(sub)).toHaveAttribute('aria-pressed', 'true');
+  await chip(deeper).click();
+  await expect(cards).toHaveCount(1);
+  await expect(page.locator(`.card-link[data-id="${second.id}"]`)).toBeVisible();
+  // Pressing the selected category again goes up one level.
+  await chip(deeper).click();
+  await expect.poll(() => currentHash(page)).toBe(hashFor(sub));
+  await expect(cards).toHaveCount(2);
+
+  // The prompt view links every folder of the prompt's category.
+  await page.locator(`.card-link[data-id="${second.id}"]`).click();
+  const folders = page.locator('#info-meta .category-path a');
+  const topTitle = index.categories.find((c) => c.id === top).title;
+  await expect(folders).toHaveText([topTitle, 'E2E sub', 'E2E deeper']);
+  await folders.nth(1).click();
+  await expect(page.locator('#detail')).toBeHidden();
+  await expect.poll(() => currentHash(page)).toBe(hashFor(sub));
+  await expect(cards).toHaveCount(2);
+});
+
 test('opens a prompt and returns to the same gallery view', async ({ page, index }) => {
   await page.goto('./#/?sort=title');
   const card = page.locator('.card-link').first();

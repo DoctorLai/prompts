@@ -178,6 +178,28 @@ describe('renderPromptPage', () => {
     assert.equal(document.querySelector('script[type="application/ld+json"]'), null);
     assert.equal(document.querySelector('a[href*="github.com"]'), null);
   });
+
+  it('links each folder of a nested category', () => {
+    const nested = prompt('girl/photo/03', { category: 'girl/photo', slug: '03' });
+    const index = {
+      ...indexOf([nested]),
+      categories: [
+        { id: 'girl', parent: null, title: 'Girl', description: '', count: 1 },
+        { id: 'girl/photo', parent: 'girl', title: 'Photography', description: '', count: 1 },
+      ],
+    };
+    const document = parse(renderPromptPage({ prompt: nested, index, assetsDir: 'assets/x' }));
+    assert.deepEqual(
+      [...document.querySelectorAll('.category-path a')].map((link) => [
+        link.textContent,
+        link.getAttribute('href'),
+      ]),
+      [
+        ['Girl', '../../../../#/?category=girl'],
+        ['Photography', '../../../../#/?category=girl%2Fphoto'],
+      ],
+    );
+  });
 });
 
 describe('renderHomeHead', () => {

@@ -36,7 +36,7 @@ server and no account needed; comments are hosted by [Disqus](https://disqus.com
 
 <p align="center">
   <img src="docs/images/gallery.webp" width="76%" alt="The gallery in the dark theme: the search box, language and tag filters, and cards with each prompt's image, title, the start of the prompt and its tags" />
-  <img src="docs/images/prompt-mobile.webp" width="22%" alt="A prompt opened on a phone: its image, the category, language, aspect ratio and date, the title and the tags" />
+  <img src="docs/images/prompt-mobile.webp" width="22%" alt="A prompt opened on a phone: its image, the category, language, aspect ratio and date, the title, the tags and its usage notes" />
 </p>
 
 ## Contents
@@ -62,8 +62,8 @@ server and no account needed; comments are hosted by [Disqus](https://disqus.com
   must match, `"quoted phrases"` stay together and `-word` excludes. Traditional and Simplified
   Chinese match each other (`寫實` finds `写实`); letter case and full-width characters are
   ignored.
-- **Filters** by category, language and tags (with live counts), and sorting by relevance,
-  newest, oldest or title.
+- **Filters** by category (with sub-categories), language and tags, with live counts, and sorting
+  by relevance, newest, oldest or title.
 - **Prompt view** with an image viewer for all variants, the full prompt with one-click **Copy**,
   usage notes, metadata, and links to the original image and the source file on GitHub.
 - **More like this**: prompts that share tags with the one you are looking at.
@@ -125,7 +125,8 @@ Contributing from your own GitHub account? Follow [CONTRIBUTING.md](CONTRIBUTING
 content rules, opening a pull request and the checks that run on it. The steps below are the
 quick version for maintainers.
 
-1. Pick a category folder in `content/`, or create a new folder: every folder is a category.
+1. Pick a category folder in `content/`, or create a new folder: every folder is a category, and
+   folders can be nested to make sub-categories (see [Categories](#categories)).
 2. Save the prompt as `<name>.txt` (UTF-8), for example `content/girl/14.txt`.
 3. Put its images next to it, named `<name>.<ext>` or `<name>-<label>.<ext>`:
    - one image: `14.png`
@@ -168,10 +169,39 @@ a real calendar date.
 ```
 
 VS Code validates these files against [`schema/prompt.schema.json`](schema/prompt.schema.json)
-automatically. A category can have a display name and description in
-`content/<category>/_category.json`, e.g. `{"title": "Portraits", "description": "…"}`.
+automatically.
 
 Aspect ratios mentioned in the prompt text (such as `9:16` or `4：5`) are detected and shown.
+
+### Categories
+
+Every folder in `content/` is a category, and folders can be nested to any depth to group
+related prompts:
+
+```text
+content/
+  girl/                       category "Girl"
+    14.txt                    the prompt girl/14
+    photo/                    sub-category of "Girl"
+      _category.json          optional: {"title": "Photography", "description": "…"}
+      night/                  sub-category of "Photography"
+        night-kitchen.txt     the prompt girl/photo/night/night-kitchen
+```
+
+- The gallery's **Category** filter lists the top-level categories. Choosing one shows its
+  sub-categories in a row below, and so on; choosing the selected one again goes back up a
+  level. A category includes the prompts of all its sub-categories, and the prompt view links
+  every level, e.g. Girl › Photography › Night.
+- A category is named after its folder (`night` → "Night"), unless an optional `_category.json`
+  in the folder sets a `title` (and a `description`). VS Code validates these files against
+  [`schema/category.schema.json`](schema/category.schema.json).
+- A prompt's id is its path in `content/` without `.txt`, such as `girl/photo/night/night-kitchen`.
+  It is part of the prompt's address, so moving a prompt to another folder (its `.txt` file
+  together with its `.json` file and images) gives it a new address. It keeps its "added" date,
+  but links to the old address stop working, and favorites saved in browsers and its comments
+  stay with the old id.
+- Files and folders whose names start with `_` or `.` are skipped, apart from `_category.json`:
+  a folder such as `content/_drafts/` stays off the site.
 
 ## Searching and keyboard shortcuts
 
@@ -213,7 +243,8 @@ request: see [Translating the interface](CONTRIBUTING.md#translating-the-interfa
 ## Sharing, search engines and feeds
 
 Besides the app, the build writes a page for every prompt at `p/<category>/<name>/`, for example
-<https://doctorlai.github.io/prompts/p/girl/12/>. It shows the images, the prompt and similar
+<https://doctorlai.github.io/prompts/p/girl/12/> (a prompt in a sub-category, such as
+`content/girl/photo/12.txt`, gets `p/girl/photo/12/`). It shows the images, the prompt and similar
 prompts without needing JavaScript, and it carries what chat apps, social networks and search
 engines look for: a 1200×630 preview image, the title and the start of the prompt, and
 structured data.
@@ -303,7 +334,8 @@ Both Google scripts are enabled here on the gallery and every prompt page. To di
 one, set its switch to `false` (or omit it) and rebuild. You can keep the client ID in place.
 
 Each prompt has its own Disqus thread, named `prompt/<id>` (for example `prompt/girl/12`), so its
-comments stay with it when the site moves. Moderate the comments in the
+comments stay with it when the site moves. Moving the prompt to another folder changes its id,
+and so starts a new thread (see [Categories](#categories)). Moderate the comments in the
 [Disqus admin](https://disqus.com/admin/), and under **Settings → Advanced → Trusted Domains**
 add `doctorlai.github.io` (plus `localhost` and `127.0.0.1` to see the comments when testing) so
 that other sites cannot show them.

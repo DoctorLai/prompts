@@ -170,9 +170,10 @@ export async function checkContribution({
         textFile,
       );
     }
-    if (!NAME_PATTERN.test(category.id)) {
+    const folders = category.id.split('/');
+    if (!folders.every((folder) => NAME_PATTERN.test(folder))) {
       result.error(
-        `Category folder "${category.id}" should use lowercase letters, digits and hyphens, e.g. "${suggestName(category.id)}"`,
+        `Category folder "${category.id}" should use lowercase letters, digits and hyphens, e.g. "${folders.map(suggestName).join('/')}"`,
         textFile,
       );
     }

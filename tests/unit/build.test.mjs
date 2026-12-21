@@ -58,7 +58,9 @@ describe('build', () => {
     assert.equal(index.site.buyMeACoffee, 'https://buymeacoffee.com/test');
     assert.equal(index.site.url, 'https://example.com/prompts/');
     assert.equal(index.site.disqus, 'test-forum_1');
-    assert.deepEqual(index.categories, [{ id: 'girl', title: 'Girl', description: '', count: 2 }]);
+    assert.deepEqual(index.categories, [
+      { id: 'girl', parent: null, title: 'Girl', description: '', count: 2 },
+    ]);
     assert.deepEqual(index.tags, [{ id: 'street', count: 1 }]);
 
     const [first, second] = index.prompts;
@@ -194,6 +196,48 @@ describe('build', () => {
     const german = path.join(site, 'lang', 'de.json');
     await fs.writeFile(german, (await fs.readFile(german, 'utf8')).replace('Zufällig', 'Würfeln'));
     assert.notEqual(await buildIdOf(path.join(root, 'out-c')), first);
+  });
+
+  it('builds prompts in nested category folders', async () => {
+    const nestedRoot = path.join(root, 'nested');
+    const content = path.join(nestedRoot, 'content');
+    const night = path.join(content, 'girl', 'photo', 'night');
+    await fs.mkdir(night, { recursive: true });
+    await fs.writeFile(path.join(content, 'girl', 'portrait.txt'), 'A portrait');
+    await fs.writeFile(
+      path.join(content, 'girl', 'photo', '_category.json'),
+      '{"title": "Photography"}',
+    );
+    await fs.writeFile(path.join(night, '深夜.txt'), 'A late night kitchen');
+    await makeImage(path.join(night, '深夜.png'), 30, 40);
+    const out = path.join(nestedRoot, 'dist');
+    const { diagnostics, index } = await build({
+      root: nestedRoot,
+      siteDir,
+      outDir: out,
+      cacheDir: path.join(root, '.cache'),
+    });
+
+    assert.equal(diagnostics.errors.length, 0);
+    // Counts include the sub-folders, like the gallery's category filter.
+    assert.deepEqual(index.categories, [
+      { id: 'girl', parent: null, title: 'Girl', description: '', count: 2 },
+      { id: 'girl/photo', parent: 'girl', title: 'Photography', description: '', count: 1 },
+      { id: 'girl/photo/night', parent: 'girl/photo', title: 'Night', description: '', count: 1 },
+    ]);
+    const prompt = index.prompts.find((p) => p.slug === '深夜');
+    assert.deepEqual(
+      [prompt.id, prompt.category, prompt.path],
+      ['girl/photo/night/深夜', 'girl/photo/night', 'content/girl/photo/night/深夜.txt'],
+    );
+    assert.equal(prompt.images[0].src, 'media/girl/photo/night/%E6%B7%B1%E5%A4%9C.png');
+    await fs.access(path.join(out, decodeURIComponent(prompt.images[0].src)));
+    const page = await fs.readFile(
+      path.join(out, 'p', 'girl', 'photo', 'night', '深夜', 'index.html'),
+      'utf8',
+    );
+    // Five folders below the site root.
+    assert.match(page, /href="(\.\.\/){5}assets\/[0-9a-f]{10}\/styles\.css"/);
   });
 
   it('writes nothing when the content has errors', async () => {

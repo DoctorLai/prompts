@@ -486,6 +486,27 @@ code {
   gap: 6px;
 }
 
+/* Category rows: the sub-folders of the selected category go below it. */
+.facet-levels {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.facet-levels .chips + .chips::before {
+  content: '↳';
+  /* Decorative: hidden from screen readers where alternative text is supported. */
+  content: '↳' / '';
+  align-self: center;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+[dir='rtl'] .facet-levels .chips + .chips::before {
+  transform: scaleX(-1);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -1059,6 +1080,13 @@ dialog::backdrop {
   font-size: 13px;
 }
 
+/* A nested category and the ones enclosing it: "Girl › Photo". */
+.category-path {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
 .info-title {
   margin: 8px 0 10px;
   font-size: 24px;
@@ -1218,7 +1246,7 @@ dialog::backdrop {
   text-decoration: underline;
 }
 
-/* ---------- Prompt pages (p/<category>/<slug>/) ---------- */
+/* ---------- Prompt pages (p/<category folders>/<slug>/) ---------- */
 .prompt-page .site-header .button {
   flex: none;
 }
@@ -1467,6 +1495,10 @@ dialog::backdrop {
     margin-block-end: 6px;
     padding-bottom: 4px;
     scrollbar-width: none;
+  }
+
+  .facet-levels {
+    gap: 0;
   }
 
   .toolbar {

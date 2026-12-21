@@ -1,4 +1,4 @@
-import { LANGUAGE_NAMES, LANGUAGE_SHORT } from './catalog.js';
+import { LANGUAGE_NAMES, LANGUAGE_SHORT, categoryPath } from './catalog.js';
 import { threadIdentifier } from './disqus.js';
 import { fill, h, highlight, icon } from './dom.js';
 import { defaultState, formatHash, galleryState } from './route.js';
@@ -38,6 +38,7 @@ export function createGallery({
     search: $('search'),
     filters: $('filters'),
     categoryFacet: $('facet-category'),
+    categoryLevels: $('category-levels'),
     languageFacet: $('facet-language'),
     tagFacet: $('facet-tags'),
     toolbar: $('toolbar'),
@@ -166,28 +167,7 @@ export function createGallery({
   function renderFacets(facets) {
     const sum = (map) => [...map.values()].reduce((a, b) => a + b, 0);
 
-    ui.categoryFacet.hidden = index.categories.length < 2;
-    fill(
-      ui.categoryFacet.querySelector('.chips'),
-      chip({
-        label: t('facet.all'),
-        count: sum(facets.categories),
-        pressed: !state.category,
-        onClick: () => update({ category: '' }),
-        facet: 'category',
-        value: '',
-      }),
-      ...index.categories.map((category) =>
-        chip({
-          label: category.title,
-          count: facets.categories.get(category.id) ?? 0,
-          pressed: state.category === category.id,
-          onClick: () => update({ category: state.category === category.id ? '' : category.id }),
-          facet: 'category',
-          value: category.id,
-        }),
-      ),
-    );
+    renderCategories(facets);
 
     ui.languageFacet.hidden = index.languages.length < 2;
     fill(
@@ -250,6 +230,67 @@ export function createGallery({
           })
         : null,
     );
+  }
+
+  /**
+   * Category chips, one row per folder level: the top-level categories, then the sub-folders of
+   * each selected category. The selected category and the ones enclosing it are pressed;
+   * pressing the selected one again goes up one level.
+   */
+  function renderCategories(facets) {
+    const { categories } = index;
+    ui.categoryFacet.hidden = categories.length < 2;
+    const byId = new Map(categories.map((category) => [category.id, category]));
+    const selected = state.category
+      ? categoryPath(state.category).filter((id) => byId.has(id))
+      : [];
+    const countOf = (id) => facets.categories.get(id) ?? 0;
+    const chipsIn = (parentId) =>
+      categories
+        .filter((category) => (category.parent ?? '') === parentId)
+        .map((category) =>
+          chip({
+            label: category.title,
+            count: countOf(category.id),
+            pressed: selected.includes(category.id),
+            onClick: () =>
+              update({
+                category: state.category === category.id ? (category.parent ?? '') : category.id,
+              }),
+            facet: 'category',
+            value: category.id,
+          }),
+        );
+    // The first row is labelled by the facet, the rows below it by their parent category.
+    const row = (label, chips) =>
+      h(
+        'div',
+        {
+          class: 'chips',
+          role: 'group',
+          'aria-labelledby': label ? null : 'facet-category-label',
+          'aria-label': label,
+        },
+        ...chips,
+      );
+
+    const all = chip({
+      label: t('facet.all'),
+      // Every prompt lies in exactly one top-level category.
+      count: categories
+        .filter((category) => !category.parent)
+        .reduce((total, category) => total + countOf(category.id), 0),
+      pressed: !state.category,
+      onClick: () => update({ category: '' }),
+      facet: 'category',
+      value: '',
+    });
+    const rows = [row(null, [all, ...chipsIn('')])];
+    for (const id of selected) {
+      const chips = chipsIn(id);
+      if (chips.length > 0) rows.push(row(byId.get(id).title, chips));
+    }
+    fill(ui.categoryLevels, ...rows);
   }
 
   function renderCard(entry, terms, position) {

@@ -75,11 +75,25 @@ async function readJson(file, display, diagnostics) {
 }
 
 /**
- * Scan `contentDir`: every sub-folder is a category; inside it every `<slug>.txt` is a prompt
- * with optional `<slug>.json` metadata and images named `<slug>.<ext>` / `<slug>-<label>.<ext>`.
+ * @typedef {object} Category
+ * @property {string} id the folder's path below the content folder, e.g. "girl/photo"
+ * @property {string | null} parent the id of the enclosing category, null at the top level
+ * @property {string} title
+ * @property {string} description
+ * @property {object[]} prompts the prompts directly in this folder (not in its sub-folders)
+ */
+
+/**
+ * Scan `contentDir`. Every folder below it is a category, and folders can be nested to any
+ * depth: `content/girl/photo/` is the category "girl/photo" inside "girl". In each folder,
+ * every `<slug>.txt` is a prompt with optional `<slug>.json` metadata and images named
+ * `<slug>.<ext>` / `<slug>-<label>.<ext>`, and `_category.json` describes the folder itself.
+ * Other names starting with "." or "_" (such as `_drafts/`) are ignored.
  * @param {string} contentDir
  * @param {import('./diagnostics.mjs').Diagnostics} diagnostics
  * @param {{displayPath: (absolutePath: string) => string, maxImageBytes?: number}} options
+ * @returns {Promise<Category[]>} every folder with prompts in it or in a sub-folder, each
+ *   followed by its sub-folders, in natural order
  */
 export async function scanContent(
   contentDir,
@@ -94,6 +108,7 @@ export async function scanContent(
     return [];
   }
 
+  const context = { diagnostics, displayPath, maxImageBytes };
   const categories = [];
   for (const entry of entries.sort((a, b) => naturalCompare(a.name, b.name))) {
     if (isHidden(entry.name)) continue;
@@ -104,24 +119,47 @@ export async function scanContent(
       }
       continue;
     }
-    const category = await scanCategory(entry.name, entryPath, diagnostics, {
-      displayPath,
-      maxImageBytes,
-    });
-    if (category.prompts.length === 0) {
+    const tree = await scanTree(entry.name, null, entryPath, context);
+    if (tree.length === 0) {
       diagnostics.warn('Category has no prompts (*.txt files)', displayPath(entryPath));
-      continue;
     }
-    categories.push(category);
+    categories.push(...tree);
   }
   return categories;
 }
 
-async function scanCategory(id, dir, diagnostics, { displayPath, maxImageBytes }) {
+/**
+ * Scan a category folder and its sub-folders.
+ * @returns {Promise<Category[]>} the category followed by its descendants, or nothing when
+ *   neither the folder nor its sub-folders hold a prompt (the caller reports that once)
+ */
+async function scanTree(id, parent, dir, context) {
+  const { category, folders } = await scanCategory(id, parent, dir, context);
+  const descendants = [];
+  const empty = [];
+  for (const name of folders) {
+    const tree = await scanTree(`${id}/${name}`, id, path.join(dir, name), context);
+    if (tree.length === 0) empty.push(path.join(dir, name));
+    descendants.push(...tree);
+  }
+  if (category.prompts.length === 0 && descendants.length === 0) return [];
+  for (const folder of empty) {
+    context.diagnostics.warn('Category has no prompts (*.txt files)', context.displayPath(folder));
+  }
+  return [category, ...descendants];
+}
+
+/**
+ * Read the prompts of one folder.
+ * @returns {Promise<{category: Category, folders: string[]}>} the folder's category and the
+ *   names of its sub-folders, in natural order
+ */
+async function scanCategory(id, parent, dir, { diagnostics, displayPath, maxImageBytes }) {
   const texts = [];
   const sidecars = new Map();
   const images = [];
   const sizes = new Map();
+  const folders = [];
   let meta = {};
 
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -135,10 +173,7 @@ async function scanCategory(id, dir, diagnostics, { displayPath, maxImageBytes }
     }
     if (isHidden(file)) continue;
     if (entry.isDirectory()) {
-      diagnostics.warn(
-        'Ignoring nested folder (categories cannot be nested)',
-        displayPath(filePath),
-      );
+      folders.push(file);
       continue;
     }
     const extension = extensionOf(file);
@@ -216,10 +251,12 @@ async function scanCategory(id, dir, diagnostics, { displayPath, maxImageBytes }
     prompts.push({ slug, textPath, metaPath, text, meta: promptMeta, images: promptImages });
   }
 
-  return {
+  const category = {
     id,
-    title: meta.title ?? humanize(id),
+    parent,
+    title: meta.title ?? humanize(id.slice(id.lastIndexOf('/') + 1)),
     description: meta.description ?? '',
     prompts,
   };
+  return { category, folders: folders.sort(naturalCompare) };
 }
