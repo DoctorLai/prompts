@@ -1,6 +1,6 @@
 {
   "name": "prompts",
-  "version": "2026.12.8",
+  "version": "2026.12.21",
   "private": true,
   "description": "A searchable static gallery of AI image-generation prompts and their sample images.",
   "keywords": [

@@ -6,8 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [2026.12.21] - 2026-12-21
+
 ### Added
 
+- A "Page not found" page (`404.html`) with a link back to the gallery. Old links to a prompt
+  that moved to another folder, to its page or in the gallery, lead to its new address as long
+  as no other prompt has the same name.
 - Nested categories: a folder inside a category folder is a sub-category, to any depth (for
   example `content/girl/photo/home/`). The category filter shows the sub-categories of the
   selected category in a row below it (right away when a level has only one category), a
@@ -31,8 +36,9 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - The prompts in `content/girl/` are sorted into sub-categories: Photography (Home, Office,
-  Outdoor and Studio) and Illustration. This changes their addresses: old links to a prompt,
-  favorites saved in browsers and existing comment threads no longer find it.
+  Outdoor and Studio) and Illustration. This changes their addresses: old links still lead to
+  the prompts, but favorites saved in browsers and existing comment threads stay with the old
+  addresses.
 - Every prompt has usage notes, shown above the prompt.
 - Tags follow one shared vocabulary: lowercase English tags that describe each prompt's style,
   scene and use replace near-duplicate, generic and inaccurate ones, and the main styles and
@@ -43,7 +49,8 @@ All notable changes to this project are listed here. The format follows
   enclosing folders.
 - The README screenshots show the current gallery.
 - `npm start` and `npm run serve` redirect folder addresses without a final `/`, like GitHub
-  Pages, and serve `.xml` and `.webmanifest` files with their content types.
+  Pages, serve `.xml` and `.webmanifest` files with their content types, and answer missing
+  addresses with the site's `404.html`.
 - `repository` in `site.config.json` must be an `https://` address, like the other links.
 - The privacy policy now documents the interface language supplied to Disqus when a comment
   thread loads. This clarifies existing Disqus behavior.
