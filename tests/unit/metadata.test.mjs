@@ -9,6 +9,7 @@ import {
   PROMPT_FIELDS,
   detectLanguage,
   extractAspectRatio,
+  validateCategoryMeta,
   validatePromptMeta,
 } from '../../scripts/lib/metadata.mjs';
 
@@ -40,6 +41,27 @@ describe('validatePromptMeta', () => {
     );
     assert.deepEqual(meta, {});
     assert.equal(diagnostics.errors.length, 6);
+  });
+
+  it('rejects metadata that is not an object, and titles and tags over the length limits', () => {
+    const diagnostics = new Diagnostics();
+    assert.deepEqual(validatePromptMeta(['x'], 'a.json', diagnostics), {});
+    assert.deepEqual(validateCategoryMeta('x', '_category.json', diagnostics), {});
+    const meta = validatePromptMeta(
+      { title: 't'.repeat(121), tags: ['ok', 'x'.repeat(41)] },
+      'b.json',
+      diagnostics,
+    );
+    assert.deepEqual(meta, { tags: ['ok'] });
+    assert.deepEqual(
+      diagnostics.errors.map(({ message }) => message),
+      [
+        'Metadata must be a JSON object',
+        'Category metadata must be a JSON object',
+        '"title" is longer than 120 characters',
+        `Tag "${'x'.repeat(41)}" is longer than 40 characters`,
+      ],
+    );
   });
 
   it('rejects calendar dates that would roll into the next month', () => {
