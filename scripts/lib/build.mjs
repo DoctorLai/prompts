@@ -325,7 +325,7 @@ export async function build({
       assetsDir: assets.dir,
       buildId,
       config,
-      head: renderHomeHead({ site: config, card: homeCard }),
+      head: renderHomeHead({ site: config, card: homeCard, tags: index.tags }),
       prompts: renderPromptList({ prompts: ordered }),
     });
 

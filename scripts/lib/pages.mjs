@@ -16,6 +16,8 @@ import { formatHash, promptPagePath } from '../../site/src/route.js';
 const EAGER_CARDS = 8;
 /** Tags on each card of the gallery's static list (as in the app; prompt pages show them all). */
 const CARD_TAGS = 3;
+/** The gallery's keywords: this many of the most used tags. */
+const HOME_KEYWORDS = 20;
 
 /** Already-built markup, inserted as is by `markup`. */
 class SafeMarkup {
@@ -143,13 +145,22 @@ function headTags({ site, type, title, description, url, image, imageAlt }) {
 }
 
 /**
- * Head tags for the gallery (site/index.html).
- * @param {{site: object, card?: {src: string, width: number, height: number} | null}} options
+ * Head tags for the gallery (site/index.html), with the most used tags as its keywords.
+ * @param {object} options
+ * @param {object} options.site
+ * @param {{src: string, width: number, height: number} | null} [options.card] link preview
+ * @param {{id: string, count: number}[]} [options.tags] index.tags: every tag, most used first
  * @returns {string}
  */
-export function renderHomeHead({ site, card }) {
+export function renderHomeHead({ site, card, tags = [] }) {
   const image = card && site.url ? { ...card, url: absolute(site, card.src) } : null;
-  return headTags({
+  const keywords = tags.slice(0, HOME_KEYWORDS).map((tag) => tag.id);
+  return markup`${
+    keywords.length
+      ? markup`
+    <meta name="keywords" content="${keywords.join(', ')}" />`
+      : ''
+  }${headTags({
     site,
     type: 'website',
     title: site.title,
@@ -157,7 +168,7 @@ export function renderHomeHead({ site, card }) {
     url: site.url,
     image,
     imageAlt: site.title,
-  }).text.trim();
+  })}`.text.trim();
 }
 
 /**

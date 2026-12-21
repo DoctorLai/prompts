@@ -10,8 +10,12 @@ All notable changes to this project are listed here. The format follows
 
 - More for search engines: every prompt page gives its tags as keywords and Open Graph article
   tags, its structured data has a description and the category, the sitemap lists the images of
-  each prompt, and the gallery's HTML lists every prompt with a link to its page. Browsers
-  without JavaScript show that list instead of the app.
+  each prompt, and the gallery's HTML lists every prompt with a link to its page and gives the 20
+  most used tags as its keywords. Browsers without JavaScript show that list instead of the app.
+
+### Changed
+
+- The site's description, for search engines and link previews, is in English and Chinese.
 
 ## [2026.12.21] - 2026-12-21
 
