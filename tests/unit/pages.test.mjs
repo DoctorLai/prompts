@@ -262,6 +262,15 @@ describe('renderHomeHead', () => {
     assert.equal(meta(bare, 'og:image'), undefined);
     assert.equal(bare.querySelector('link[type="application/atom+xml"]'), null);
   });
+
+  it('gives the 20 most used tags as keywords', () => {
+    const ids = ['candid', '抓拍', ...Array.from({ length: 20 }, (_, i) => `tag-${i}`)];
+    const tags = ids.map((id, i) => ({ id, count: ids.length - i }));
+    const document = parse(`<head>${renderHomeHead({ site: SITE, tags })}</head>`);
+    assert.equal(meta(document, 'keywords'), ids.slice(0, 20).join(', '));
+    const untagged = parse(`<head>${renderHomeHead({ site: SITE })}</head>`);
+    assert.equal(meta(untagged, 'keywords'), undefined);
+  });
 });
 
 describe('Google scripts', () => {

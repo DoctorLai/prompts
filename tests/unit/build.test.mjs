@@ -97,6 +97,7 @@ describe('build', () => {
     const html = await fs.readFile(path.join(outDir, 'index.html'), 'utf8');
     assert.doesNotMatch(html, /%(ASSETS|BUILD|TITLE|DESCRIPTION)%|<!--%PROMPTS%-->/);
     assert.match(html, /<title>Test &lt;Prompts&gt;<\/title>/);
+    assert.match(html, /<meta name="keywords" content="street" \/>/);
     // Every prompt is listed for browsers and search engines that do not run the app.
     assert.match(html, /<noscript>[^]*href="p\/girl\/night-kitchen\/"[^]*href="p\/girl\/01\/"/);
     const assets = html.match(/src="(assets\/[0-9a-f]{10})\/main\.js"/)?.[1];

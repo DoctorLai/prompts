@@ -63,11 +63,12 @@ site.config.json           Site settings: title, address, links, comments, analy
    its page, in a `<noscript>` element for browsers and search engines that do not run JavaScript.
 5. **Write the pages** ([`pages.mjs`](../scripts/lib/pages.mjs)): a static page for every prompt
    with its link-preview image (see [below](#prompt-pages-and-shared-links)), the gallery's link
-   preview (a collage of the five newest prompts), `sitemap.xml`, the Atom feed `feed.xml`,
-   `404.html`, and the web app manifest with icons rendered from `site/favicon.svg`. The sitemap,
-   the feed and the absolute addresses in link previews need the site's address (`url` in
-   `site.config.json`) and are left out without it. The gallery and prompt pages share the
-   optional Google Analytics and AdSense scripts in their `<head>`.
+   preview (a collage of the five newest prompts) and keywords (the 20 most used tags),
+   `sitemap.xml`, the Atom feed `feed.xml`, `404.html`, and the web app manifest with icons
+   rendered from `site/favicon.svg`. The sitemap, the feed and the absolute addresses in link
+   previews need the site's address (`url` in `site.config.json`) and are left out without it.
+   The gallery and prompt pages share the optional Google Analytics and AdSense scripts in their
+   `<head>`.
 
 The output is assembled in a temporary directory beside `dist/` and replaces it only after
 generation succeeds. A failed generation leaves the previous output unchanged, although the
@@ -193,7 +194,8 @@ bookmarked and shared, the back button works, and no server-side routing is need
 | `dom.js`                                 | Small DOM helpers                                                                                 |
 
 Text from the index is always inserted as text, never as HTML. Translations live in
-`site/lang/<code>.json`; the app loads only the one it needs.
+`site/lang/<code>.json`; the app loads only the one it needs and translates the page in the
+browser, so the HTML file itself stays in English.
 
 ## Prompt pages and shared links
 

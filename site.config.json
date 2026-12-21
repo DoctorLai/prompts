@@ -1,6 +1,6 @@
 {
   "title": "Prompts",
-  "description": "A searchable gallery of AI image-generation prompts with sample images.",
+  "description": "A searchable gallery of AI image-generation prompts with sample images. 可搜索的 AI 绘画提示词图库，附示例图片。",
   "url": "https://doctorlai.github.io/prompts/",
   "repository": "https://github.com/doctorlai/prompts",
   "branch": "main",

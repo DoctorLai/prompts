@@ -237,6 +237,11 @@ On the first visit the site picks the best match for your browser's languages (C
 `zh-TW`, `zh-HK` and `zh-Hant` get Traditional, other Chinese variants Simplified) and falls back
 to English. Choose another language with the 🌐 menu; the choice is saved in your browser.
 
+The page is translated in your browser, so its HTML (what **View source** shows and search engines
+read) is always in English; the prompts in it keep their own languages. To describe the site in
+other languages too, write its [`description`](#site-settings) in them, as this site does in
+English and Chinese.
+
 Each language is one file in [`site/lang/`](site/lang), with the same keys as
 [`en.json`](site/lang/en.json). Tests check that every file is complete, keeps the placeholders
 and uses the right plural forms. Improving a translation or adding a language is a small pull
@@ -262,7 +267,8 @@ title and the start of the prompt as its description, the tags as keywords, and 
   prompts, each with its first image, for feed readers.
 - **The gallery's HTML** lists every prompt as the app's cards show it (the title, the start of
   the prompt and the first tags) with a link to its page, for search engines that do not run
-  JavaScript. Browsers without JavaScript show this list instead of the app.
+  JavaScript. Browsers without JavaScript show this list instead of the app. Its keywords are the
+  20 most used tags.
 - **`404.html`** is the page GitHub Pages shows for an address that does not exist, with a link
   to the gallery. The old address of a prompt that moved to another folder forwards to its new
   page instead, as long as no other prompt has the same name.
