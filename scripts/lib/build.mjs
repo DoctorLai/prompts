@@ -23,6 +23,7 @@ import {
   renderHomeHead,
   renderManifest,
   renderNotFoundPage,
+  renderPromptList,
   renderPromptPage,
   renderSitemap,
 } from './pages.mjs';
@@ -313,7 +314,7 @@ export async function build({
     const buildId = sha256(JSON.stringify(stable), assets.hash, translations).slice(0, 12);
     await fs.writeFile(path.join(stagingDir, 'data', 'index.json'), JSON.stringify(index));
     const covers = new Map(prompts.map((p) => [p.id, sources.get(p.id)[0]?.path]));
-    const homeCard = await publishPages(index, {
+    const { card: homeCard, ordered } = await publishPages(index, {
       outDir: stagingDir,
       cacheDir,
       siteDir,
@@ -325,6 +326,7 @@ export async function build({
       buildId,
       config,
       head: renderHomeHead({ site: config, card: homeCard }),
+      prompts: renderPromptList({ prompts: ordered }),
     });
 
     let previous = false;
@@ -392,7 +394,8 @@ async function publishImage(prompt, image, { outDir, cacheDir }) {
  * @param {object} index the finished data/index.json
  * @param {object} options
  * @param {Map<string, string | undefined>} options.covers the first source image of each prompt
- * @returns {Promise<{src: string, width: number, height: number} | null>} the gallery's preview
+ * @returns {Promise<{card: {src: string, width: number, height: number} | null, ordered: object[]}>}
+ *   the gallery's link preview, and the prompts in the gallery's order
  */
 async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, covers }) {
   const catalog = createCatalog(index);
@@ -442,7 +445,7 @@ async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, cover
   for (const [name, data] of Object.entries(icons)) {
     await fs.writeFile(path.join(outDir, 'icons', name), data);
   }
-  return homeCard;
+  return { card: homeCard, ordered };
 }
 
 /** Hash the names and contents of the files directly in `dir` ('' when it does not exist). */
@@ -480,7 +483,7 @@ async function publishSite(siteDir, outDir) {
   return { dir, hash };
 }
 
-async function writeHtml(siteDir, outDir, { assetsDir, buildId, config, head }) {
+async function writeHtml(siteDir, outDir, { assetsDir, buildId, config, head, prompts }) {
   const template = await fs.readFile(path.join(siteDir, 'index.html'), 'utf8');
   const values = {
     '%ASSETS%': assetsDir,
@@ -488,9 +491,10 @@ async function writeHtml(siteDir, outDir, { assetsDir, buildId, config, head }) 
     '%TITLE%': escapeHtml(config.title),
     '%DESCRIPTION%': escapeHtml(config.description),
     '<!--%HEAD%-->': head,
+    '<!--%PROMPTS%-->': prompts,
   };
   const html = template.replace(
-    /%(?:ASSETS|BUILD|TITLE|DESCRIPTION)%|<!--%HEAD%-->/g,
+    /%(?:ASSETS|BUILD|TITLE|DESCRIPTION)%|<!--%(?:HEAD|PROMPTS)%-->/g,
     (token) => values[token],
   );
   await fs.writeFile(path.join(outDir, 'index.html'), html);

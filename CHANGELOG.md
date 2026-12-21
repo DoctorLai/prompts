@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- More for search engines: every prompt page gives its tags as keywords and Open Graph article
+  tags, its structured data has a description and the category, the sitemap lists the images of
+  each prompt, and the gallery's HTML lists every prompt with a link to its page. Browsers
+  without JavaScript show that list instead of the app.
+
 ## [2026.12.21] - 2026-12-21
 
 ### Added

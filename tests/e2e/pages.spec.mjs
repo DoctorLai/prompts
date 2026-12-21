@@ -130,3 +130,17 @@ test.describe('missing addresses', () => {
     await expect(page.locator('.card')).toHaveCount(index.prompts.length);
   });
 });
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the gallery lists every prompt with a link to its page', async ({ page, index }) => {
+    await page.goto('./');
+    await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+    await expect(page.locator('#status')).toBeHidden();
+    const card = page.locator('.card-link').first();
+    const title = await card.locator('.card-title').textContent();
+    await card.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  });
+});
