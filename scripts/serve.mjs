@@ -30,7 +30,8 @@ const MIME_TYPES = {
 
 /**
  * Create an HTTP server that serves files from `dir`. Like GitHub Pages, directories resolve to
- * their index.html, and a directory address without the final "/" redirects to the one with it.
+ * their index.html, a directory address without the final "/" redirects to the one with it, and
+ * missing addresses get the site's 404.html when it has one.
  * @param {string} dir
  */
 export function createStaticServer(dir) {
@@ -39,6 +40,16 @@ export function createStaticServer(dir) {
     const send = (status, body) => {
       response.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' });
       response.end(body);
+    };
+    const notFound = async () => {
+      const page = await fs.readFile(path.join(root, '404.html')).catch(() => null);
+      if (!page) return send(404, 'Not found');
+      response.writeHead(404, {
+        'content-type': MIME_TYPES['.html'],
+        'content-length': page.length,
+        'cache-control': 'no-cache',
+      });
+      response.end(request.method === 'HEAD' ? undefined : page);
     };
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return send(405, 'Method not allowed');
@@ -62,7 +73,7 @@ export function createStaticServer(dir) {
       file = path.join(file, 'index.html');
       stat = await fs.stat(file).catch(() => null);
     }
-    if (!stat?.isFile()) return send(404, 'Not found');
+    if (!stat?.isFile()) return notFound();
 
     response.writeHead(200, {
       'content-type': MIME_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',

@@ -1,4 +1,4 @@
-import { currentHash, expect, promptHash, test } from './fixtures.mjs';
+import { currentHash, expect, promptHash, test, uniquelyNamed } from './fixtures.mjs';
 
 /** The static page of a prompt, relative to the site root (see promptPagePath in route.js). */
 const pagePath = (id) => `p/${id.split('/').map(encodeURIComponent).join('/')}/`;
@@ -108,4 +108,25 @@ test('publishes a sitemap, a feed and an installable app', async ({ page, reques
   expect(await feed.text()).toContain(
     `<id>${new URL(pagePath(newest.id), index.site.url).href}</id>`,
   );
+});
+
+test.describe('missing addresses', () => {
+  // The browser logs every page that answers 404 as a console error.
+  test.use({ allowedConsoleErrors: [/status of 404/] });
+
+  test('the old page of a moved prompt forwards to the prompt', async ({ page, index }) => {
+    const prompt = uniquelyNamed(index);
+    test.skip(!prompt, 'every prompt name is used more than once');
+    await page.goto(`./p/moved-away/${encodeURIComponent(prompt.slug)}/#open?image=1`);
+    await expect(page.locator('#detail-title')).toHaveText(prompt.title);
+    await expect.poll(() => currentHash(page)).toBe(promptHash(prompt.id, '?image=1'));
+  });
+
+  test('any other address shows a page that links to the gallery', async ({ page, index }) => {
+    const response = await page.goto('./no/such/page');
+    expect(response.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+    await page.getByRole('link', { name: 'Open the gallery' }).click();
+    await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+  });
 });

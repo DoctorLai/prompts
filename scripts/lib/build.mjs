@@ -22,6 +22,7 @@ import {
   renderFeed,
   renderHomeHead,
   renderManifest,
+  renderNotFoundPage,
   renderPromptPage,
   renderSitemap,
 } from './pages.mjs';
@@ -434,6 +435,7 @@ async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, cover
     await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemap({ site, prompts: ordered }));
     await fs.writeFile(path.join(outDir, 'feed.xml'), renderFeed({ site, prompts: ordered }));
   }
+  await fs.writeFile(path.join(outDir, '404.html'), renderNotFoundPage({ site, assetsDir }));
   await fs.writeFile(path.join(outDir, 'manifest.webmanifest'), renderManifest({ site }));
   await fs.mkdir(path.join(outDir, 'icons'), { recursive: true });
   const icons = await createAppIcons(path.join(siteDir, 'favicon.svg'));

@@ -172,6 +172,7 @@ describe('build', () => {
       ],
     );
     assert.equal((await read('feed.xml')).match(/<entry>/g).length, 2);
+    assert.match(await read('404.html'), /<title>Page not found · Test &lt;Prompts&gt;<\/title>/);
 
     const manifest = JSON.parse(await read('manifest.webmanifest'));
     assert.equal(manifest.name, 'Test <Prompts>');

@@ -7,6 +7,7 @@ import {
   renderFeed,
   renderHomeHead,
   renderManifest,
+  renderNotFoundPage,
   renderPromptPage,
   renderSitemap,
   summarize,
@@ -199,6 +200,36 @@ describe('renderPromptPage', () => {
         ['Photography', '../../../../#/?category=girl%2Fphoto'],
       ],
     );
+  });
+});
+
+describe('renderNotFoundPage', () => {
+  const page = parse(renderNotFoundPage({ site: SITE, assetsDir: 'assets/abc123' }));
+  /** Run the head script at `pathname`: what it adds to the head, with the URLs it gives them. */
+  const headAt = (pathname) => {
+    const added = [];
+    const document = {
+      createElement: (tag) => ({ tag }),
+      head: { appendChild: (element) => added.push(`${element.tag} ${element.href}`) },
+    };
+    new Function('location', 'document', page.querySelector('head script').textContent)(
+      { pathname },
+      document,
+    );
+    return added;
+  };
+
+  it('resolves its links from the root of the site, wherever it is shown', () => {
+    const styles = 'link assets/abc123/styles.css';
+    assert.deepEqual(headAt('/prompts/p/girl/12/'), ['base /prompts/', styles]);
+    // A copy of the site served from the root, such as npm start.
+    assert.deepEqual(headAt('/p/girl/12/'), ['base /', styles]);
+  });
+
+  it('is left out of search engines and links back to the gallery', () => {
+    assert.equal(page.title, 'Page not found · Prompts');
+    assert.equal(meta(page, 'robots'), 'noindex');
+    assert.equal(page.querySelector('main a').getAttribute('href'), './');
   });
 });
 

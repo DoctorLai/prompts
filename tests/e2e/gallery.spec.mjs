@@ -1,4 +1,4 @@
-import { currentHash, expect, promptHash, searchBox, test } from './fixtures.mjs';
+import { currentHash, expect, promptHash, searchBox, test, uniquelyNamed } from './fixtures.mjs';
 
 /** A Simplified-Chinese query whose Traditional form appears in a zh-Hant prompt. */
 function simplifiedQueryForTraditionalPrompt(index) {
@@ -350,6 +350,14 @@ test('falls back to the gallery for an unknown prompt', async ({ page, index }) 
   await expect(page.locator('#toast')).toContainText('was not found');
   await expect.poll(() => currentHash(page)).toBe('#/');
   await expect(page.locator('.card')).toHaveCount(index.prompts.length);
+});
+
+test('follows a link to a prompt that moved to another folder', async ({ page, index }) => {
+  const prompt = uniquelyNamed(index);
+  test.skip(!prompt, 'every prompt name is used more than once');
+  await page.goto(`./${promptHash(`moved-away/${prompt.slug}`, '?image=1')}`);
+  await expect(page.locator('#detail-title')).toHaveText(prompt.title);
+  await expect.poll(() => currentHash(page)).toBe(promptHash(prompt.id, '?image=1'));
 });
 
 test('keyboard shortcuts focus the search and open the help', async ({ page, isMobile }) => {

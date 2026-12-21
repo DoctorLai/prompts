@@ -1317,6 +1317,13 @@ dialog::backdrop {
   justify-self: end;
 }
 
+/* The 404 page (404.html). */
+.not-found {
+  max-width: 640px;
+  padding-block: 14vh;
+  text-align: center;
+}
+
 /* ---------- Help dialog ---------- */
 .help {
   width: min(520px, calc(100vw - 32px));

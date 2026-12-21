@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
-import { createCatalog } from '../../site/src/catalog.js';
+import { createCatalog, findMoved } from '../../site/src/catalog.js';
 import { defaultState } from '../../site/src/route.js';
 
 const prompt = (id, overrides) => ({
@@ -159,5 +159,18 @@ describe('catalog.related', () => {
   it('leaves out prompts without a shared tag', () => {
     assert.deepEqual(relatedIds('a/4'), []);
     assert.deepEqual(relatedIds('missing'), []);
+  });
+});
+
+describe('findMoved', () => {
+  const prompts = [prompt('girl/photo/home/12'), prompt('girl/art/01'), prompt('city/01')];
+
+  it('finds the only prompt with the name of a moved one', () => {
+    assert.equal(findMoved(prompts, 'girl/12'), prompts[0]);
+  });
+
+  it('finds nothing when no prompt, or more than one, has that name', () => {
+    assert.equal(findMoved(prompts, 'girl/01'), undefined);
+    assert.equal(findMoved(prompts, 'girl/13'), undefined);
   });
 });
