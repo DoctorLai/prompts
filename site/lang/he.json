@@ -79,5 +79,7 @@
   "help.tipAll": "כשמקלידים כמה מילים, כולן צריכות להתאים: {example}",
   "help.tipPhrase": "ביטוי במירכאות: {phrase} · החרגת מילה: {exclude}",
   "help.tipChinese": "סינית מסורתית ופשוטה תואמות זו לזו: {example}",
-  "footer.version": "גרסה: {version}"
+  "footer.version": "גרסה: {version}",
+  "footer.docs": "תיעוד",
+  "footer.privacy": "מדיניות פרטיות"
 }

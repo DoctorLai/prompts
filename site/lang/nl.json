@@ -82,5 +82,7 @@
   "help.tipAll": "Bij meerdere woorden moeten ze allemaal overeenkomen: {example}",
   "help.tipPhrase": "Zet een woordgroep tussen aanhalingstekens: {phrase} · sluit een woord uit: {exclude}",
   "help.tipChinese": "Traditioneel en vereenvoudigd Chinees komen met elkaar overeen: {example}",
-  "footer.version": "Versie: {version}"
+  "footer.version": "Versie: {version}",
+  "footer.docs": "Documentatie",
+  "footer.privacy": "Privacybeleid"
 }

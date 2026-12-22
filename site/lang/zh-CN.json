@@ -79,5 +79,7 @@
   "help.tipAll": "多个词需全部匹配：{example}",
   "help.tipPhrase": "用引号搜索短语：{phrase} · 排除某个词：{exclude}",
   "help.tipChinese": "繁体中文与简体中文可以互相匹配：{example}",
-  "footer.version": "版本：{version}"
+  "footer.version": "版本：{version}",
+  "footer.docs": "文档",
+  "footer.privacy": "隐私政策"
 }

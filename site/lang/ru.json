@@ -99,5 +99,7 @@
   "help.tipAll": "Если слов несколько, должны совпасть все: {example}",
   "help.tipPhrase": "Фраза в кавычках: {phrase} · исключить слово: {exclude}",
   "help.tipChinese": "Традиционные и упрощённые иероглифы считаются одинаковыми: {example}",
-  "footer.version": "Версия: {version}"
+  "footer.version": "Версия: {version}",
+  "footer.docs": "Документация",
+  "footer.privacy": "Политика конфиденциальности"
 }

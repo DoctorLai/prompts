@@ -79,5 +79,7 @@
   "help.tipAll": "कई शब्द लिखने पर सभी का मेल होना चाहिए: {example}",
   "help.tipPhrase": "वाक्यांश को उद्धरण चिह्नों में लिखें: {phrase} · किसी शब्द को बाहर रखें: {exclude}",
   "help.tipChinese": "पारंपरिक और सरलीकृत चीनी एक-दूसरे से मेल खाते हैं: {example}",
-  "footer.version": "संस्करण: {version}"
+  "footer.version": "संस्करण: {version}",
+  "footer.docs": "दस्तावेज़",
+  "footer.privacy": "गोपनीयता नीति"
 }

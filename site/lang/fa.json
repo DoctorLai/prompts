@@ -79,5 +79,7 @@
   "help.tipAll": "اگر چند واژه بنویسید، همه باید مطابقت داشته باشند: {example}",
   "help.tipPhrase": "عبارت را در گیومه بگذارید: {phrase} · حذف یک واژه: {exclude}",
   "help.tipChinese": "چینی سنتی و ساده\u200cشده با هم مطابقت دارند: {example}",
-  "footer.version": "نسخه: {version}"
+  "footer.version": "نسخه: {version}",
+  "footer.docs": "مستندات",
+  "footer.privacy": "سیاست حفظ حریم خصوصی"
 }

@@ -79,5 +79,7 @@
   "help.tipAll": "একাধিক শব্দ লিখলে সবগুলো মিলতে হবে: {example}",
   "help.tipPhrase": "বাক্যাংশ উদ্ধৃতিচিহ্নে লিখুন: {phrase} · কোনো শব্দ বাদ দিন: {exclude}",
   "help.tipChinese": "প্রথাগত ও সরলীকৃত চীনা একে অপরের সাথে মেলে: {example}",
-  "footer.version": "সংস্করণ: {version}"
+  "footer.version": "সংস্করণ: {version}",
+  "footer.docs": "ডকুমেন্টেশন",
+  "footer.privacy": "গোপনীয়তা নীতি"
 }

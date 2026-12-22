@@ -107,5 +107,7 @@
   "help.tipAll": "عند كتابة عدة كلمات يجب أن تتطابق كلها: {example}",
   "help.tipPhrase": "ضع العبارة بين علامتي تنصيص: {phrase} · استبعد كلمة: {exclude}",
   "help.tipChinese": "الصينية التقليدية والمبسطة تتطابقان: {example}",
-  "footer.version": "الإصدار: {version}"
+  "footer.version": "الإصدار: {version}",
+  "footer.docs": "التوثيق",
+  "footer.privacy": "سياسة الخصوصية"
 }

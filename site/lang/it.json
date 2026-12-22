@@ -79,5 +79,7 @@
   "help.tipAll": "Con più parole, devono corrispondere tutte: {example}",
   "help.tipPhrase": "Metti una frase tra virgolette: {phrase} · escludi una parola: {exclude}",
   "help.tipChinese": "Il cinese tradizionale e quello semplificato si equivalgono: {example}",
-  "footer.version": "Versione: {version}"
+  "footer.version": "Versione: {version}",
+  "footer.docs": "Documentazione",
+  "footer.privacy": "Informativa sulla privacy"
 }

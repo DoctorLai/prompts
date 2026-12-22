@@ -79,5 +79,7 @@
   "help.tipAll": "Jika ada beberapa kata, semuanya harus cocok: {example}",
   "help.tipPhrase": "Kutip sebuah frasa: {phrase} · kecualikan kata: {exclude}",
   "help.tipChinese": "Tionghoa Tradisional dan Sederhana saling cocok: {example}",
-  "footer.version": "Versi: {version}"
+  "footer.version": "Versi: {version}",
+  "footer.docs": "Dokumentasi",
+  "footer.privacy": "Kebijakan privasi"
 }

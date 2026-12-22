@@ -79,5 +79,7 @@
   "help.tipAll": "Several words must all match: {example}",
   "help.tipPhrase": "Quote a phrase: {phrase} · exclude a word: {exclude}",
   "help.tipChinese": "Traditional and Simplified Chinese match each other: {example}",
-  "footer.version": "Version: {version}"
+  "footer.version": "Version: {version}",
+  "footer.docs": "Docs",
+  "footer.privacy": "Privacy policy"
 }

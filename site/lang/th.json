@@ -79,5 +79,7 @@
   "help.tipAll": "ถ้าพิมพ์หลายคำ ต้องตรงกันทุกคำ: {example}",
   "help.tipPhrase": "ใส่เครื่องหมายคำพูดรอบวลี: {phrase} · ไม่รวมคำ: {exclude}",
   "help.tipChinese": "จีนตัวเต็มและจีนตัวย่อจับคู่กันได้: {example}",
-  "footer.version": "เวอร์ชัน: {version}"
+  "footer.version": "เวอร์ชัน: {version}",
+  "footer.docs": "เอกสาร",
+  "footer.privacy": "นโยบายความเป็นส่วนตัว"
 }

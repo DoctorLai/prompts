@@ -82,5 +82,7 @@
   "help.tipAll": "Avec plusieurs mots, tous doivent correspondre : {example}",
   "help.tipPhrase": "Mettez une expression entre guillemets : {phrase} · excluez un mot : {exclude}",
   "help.tipChinese": "Le chinois traditionnel et le chinois simplifié se correspondent : {example}",
-  "footer.version": "Version : {version}"
+  "footer.version": "Version : {version}",
+  "footer.docs": "Documentation",
+  "footer.privacy": "Politique de confidentialité"
 }

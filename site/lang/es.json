@@ -79,5 +79,7 @@
   "help.tipAll": "Si escribes varias palabras, deben coincidir todas: {example}",
   "help.tipPhrase": "Usa comillas para buscar una frase: {phrase} · excluye una palabra: {exclude}",
   "help.tipChinese": "El chino tradicional y el simplificado coinciden entre sí: {example}",
-  "footer.version": "Versión: {version}"
+  "footer.version": "Versión: {version}",
+  "footer.docs": "Documentación",
+  "footer.privacy": "Política de privacidad"
 }

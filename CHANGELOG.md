@@ -8,6 +8,10 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- Documentation pages on the site (`docs/`), made from the README, CONTRIBUTING.md and
+  ARCHITECTURE.md, and a page with the privacy policy (`privacy/`). The site's footer
+  links to both, and the sitemap lists them.
+- The [privacy policy](PRIVACY.md) explains advertising cookies and how to opt out of them.
 - More for search engines: every prompt page gives its tags as keywords and Open Graph article
   tags, its structured data has a description and the category, the sitemap lists the images of
   each prompt, and the gallery's HTML lists every prompt with a link to its page and gives the 20
@@ -16,6 +20,7 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - The site's description, for search engines and link previews, is in English and Chinese.
+- The README folds the badges about repository activity and languages.
 
 ## [2026.12.21] - 2026-12-21
 
