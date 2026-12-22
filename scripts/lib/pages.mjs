@@ -1,8 +1,8 @@
 /**
  * Everything the build writes besides the gallery app: a static page for every prompt (for
  * search engines, and for link previews in chat apps and social networks), head tags and a list
- * of every prompt (for browsers without JavaScript) for the gallery, 404.html, sitemap.xml, the
- * Atom feed and the web app manifest. All functions are pure.
+ * of every prompt (for browsers without JavaScript) for the gallery, the documentation pages,
+ * 404.html, sitemap.xml, the Atom feed and the web app manifest. All functions are pure.
  *
  * A prompt page lives at p/<id>/, e.g. p/girl/12/ or p/girl/photo/12/ for a nested category.
  * Opened with "#open" (the links the gallery's Share button hands out) it forwards straight to
@@ -144,6 +144,31 @@ function headTags({ site, type, title, description, url, image, imageAlt }) {
     }`;
 }
 
+/** The footer of the prompt pages and the documentation. */
+function siteFooter({ site, build, root }) {
+  const commit =
+    build?.commit && site.repository
+      ? markup` (<a href="${site.repository}/commit/${build.sha ?? build.commit}">${build.commit}</a>)`
+      : build?.commit
+        ? ` (${build.commit})`
+        : '';
+  return markup`<footer class="site-footer">
+      <span class="version">Version: ${build?.version ?? ''}${commit}</span>${
+        site.repository
+          ? markup`
+      <a href="${site.repository}">Source on GitHub</a>`
+          : ''
+      }${
+        site.buyMeACoffee
+          ? markup`
+      <a class="footer-coffee" href="${site.buyMeACoffee}">${COFFEE_ICON}Buy me a coffee</a>`
+          : ''
+      }
+      <a href="${root}docs/">Docs</a>
+      <a href="${root}privacy/">Privacy policy</a>
+    </footer>`;
+}
+
 /**
  * Head tags for the gallery (site/index.html), with the most used tags as its keywords.
  * @param {object} options
@@ -251,13 +276,6 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
           >${rel === 'prev' ? [arrow, title] : [title, arrow]}</a
         >`;
   };
-
-  const commit =
-    build?.commit && site.repository
-      ? markup` (<a href="${site.repository}/commit/${build.sha ?? build.commit}">${build.commit}</a>)`
-      : build?.commit
-        ? ` (${build.commit})`
-        : '';
 
   return markup`<!doctype html>
 <html lang="en" dir="ltr">
@@ -386,21 +404,71 @@ export function renderPromptPage({ prompt, index, assetsDir, previous, next, rel
       </nav>
     </main>
 
-    <footer class="site-footer">
-      <span class="version">Version: ${build?.version ?? ''}${commit}</span>${
-        site.repository
-          ? markup`
-      <a href="${site.repository}">Source on GitHub</a>`
-          : ''
-      }${
-        site.buyMeACoffee
-          ? markup`
-      <a class="footer-coffee" href="${site.buyMeACoffee}">${COFFEE_ICON}Buy me a coffee</a>`
-          : ''
-      }
-    </footer>
+    ${siteFooter({ site, build, root })}
     <script>${COPY_SCRIPT}
     </script>
+  </body>
+</html>
+`.text;
+}
+
+/**
+ * A documentation page (see docs.mjs).
+ * @param {object} options
+ * @param {{path: string, title: string, description: string, keywords: string}} options.doc
+ * @param {object[]} options.docs every documentation page, for the navigation
+ * @param {string} options.html the text, converted by renderMarkdown
+ * @param {string} options.root relative address of the site's root, e.g. "../"
+ * @param {object} options.index the whole data/index.json
+ * @param {string} options.assetsDir
+ * @returns {string}
+ */
+export function renderDocPage({ doc, docs, html, root, index, assetsDir }) {
+  const { site, build } = index;
+  return markup`<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      ${THEME_SCRIPT}
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${doc.title} · ${site.title}</title>
+    <meta name="description" content="${doc.description}" />
+    <meta name="keywords" content="${doc.keywords}" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="${root}favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="${root}${assetsDir}/styles.css" />${headTags({
+      site,
+      type: 'article',
+      title: doc.title,
+      description: doc.description,
+      url: absolute(site, doc.path),
+    })}
+  </head>
+  <body class="prompt-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="${root}">${BRAND_MARK}<span class="brand-name">${site.title}</span></a>
+        <span class="spacer"></span>
+        <a class="button primary" href="${root}">Open the gallery</a>
+      </div>
+    </header>
+
+    <main class="page doc">
+      <nav class="doc-nav" aria-label="Documentation">${docs.map(
+        (other) => markup`
+        <a href="${root}${other.path}"${other === doc ? new SafeMarkup(' aria-current="page"') : ''}>${other.title}</a>`,
+      )}
+      </nav>
+      <article>
+${new SafeMarkup(html)}
+      </article>
+    </main>
+
+    ${siteFooter({ site, build, root })}
   </body>
 </html>
 `.text;
@@ -472,11 +540,12 @@ export function renderNotFoundPage({ site, assetsDir }) {
 }
 
 /**
- * sitemap.xml: the gallery and every prompt page with its images. Needs the site address.
- * @param {{site: object, prompts: object[]}} options
+ * sitemap.xml: the gallery, the documentation and every prompt page with its images. Needs the
+ * site address.
+ * @param {{site: object, prompts: object[], docs?: {path: string}[]}} options
  * @returns {string}
  */
-export function renderSitemap({ site, prompts }) {
+export function renderSitemap({ site, prompts, docs = [] }) {
   const pages = prompts.map(
     (prompt) => markup`
   <url>
@@ -493,7 +562,12 @@ export function renderSitemap({ site, prompts }) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${site.url}</loc>
-  </url>${pages}
+  </url>${docs.map(
+    (doc) => markup`
+  <url>
+    <loc>${absolute(site, doc.path)}</loc>
+  </url>`,
+  )}${pages}
 </urlset>
 `.text;
 }

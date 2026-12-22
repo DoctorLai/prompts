@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it, vi } from 'vitest';
 import {
   markup,
+  renderDocPage,
   renderFeed,
   renderHomeHead,
   renderManifest,
@@ -273,6 +274,35 @@ describe('renderHomeHead', () => {
   });
 });
 
+describe('renderDocPage', () => {
+  it('describes the page and marks it in the navigation', () => {
+    const docs = [
+      { path: 'docs/', title: 'Guide', description: 'How to', keywords: 'tutorial' },
+      { path: 'privacy/', title: 'Privacy policy', description: 'Cookies', keywords: 'opt out' },
+    ];
+    const document = parse(
+      renderDocPage({
+        doc: docs[1],
+        docs,
+        html: '<h1>Privacy</h1>',
+        root: '../',
+        index: indexOf([]),
+        assetsDir: 'assets/x',
+      }),
+    );
+    assert.equal(document.title, 'Privacy policy · Prompts');
+    assert.equal(meta(document, 'description'), 'Cookies');
+    assert.equal(meta(document, 'keywords'), 'opt out');
+    assert.equal(
+      document.querySelector('link[rel="canonical"]').getAttribute('href'),
+      'https://example.com/prompts/privacy/',
+    );
+    assert.equal(document.querySelector('h1').textContent, 'Privacy');
+    const current = document.querySelector('.doc-nav [aria-current="page"]');
+    assert.equal(current.getAttribute('href'), '../privacy/');
+  });
+});
+
 describe('Google scripts', () => {
   const analytics = 'https://doctorlai.github.io/ga.js';
   const adsenseClientId = 'ca-pub-1234567890123456';
@@ -283,12 +313,15 @@ describe('Google scripts', () => {
     [{ analyticsEnabled: true, adsenseEnabled: false }, [analytics]],
     [{ analyticsEnabled: false, adsenseEnabled: true }, [adsense]],
     [{ analyticsEnabled: true, adsenseEnabled: true }, [analytics, adsense]],
-  ])('loads only the enabled scripts on both page types: %j', (settings, expected) => {
+  ])('loads only the enabled scripts on every page type: %j', (settings, expected) => {
     const item = prompt('girl/01');
     const index = indexOf([item], { ...settings, adsenseClientId });
     const home = parse(`<head>${renderHomeHead({ site: index.site })}</head>`);
     const page = parse(renderPromptPage({ prompt: item, index, assetsDir: 'assets/x' }));
-    for (const document of [home, page]) {
+    const doc = parse(
+      renderDocPage({ doc: {}, docs: [], html: '', root: '../', index, assetsDir: 'assets/x' }),
+    );
+    for (const document of [home, page, doc]) {
       const scripts = [...document.head.querySelectorAll('script[src]')];
       const sources = scripts.map((script) => script.src);
       assert.deepEqual(sources, expected);

@@ -82,5 +82,7 @@
   "help.tipAll": "Bei mehreren Wörtern müssen alle passen: {example}",
   "help.tipPhrase": "Phrase in Anführungszeichen: {phrase} · Wort ausschließen: {exclude}",
   "help.tipChinese": "Traditionelles und vereinfachtes Chinesisch werden gleich behandelt: {example}",
-  "footer.version": "Version: {version}"
+  "footer.version": "Version: {version}",
+  "footer.docs": "Dokumentation",
+  "footer.privacy": "Datenschutzerklärung"
 }

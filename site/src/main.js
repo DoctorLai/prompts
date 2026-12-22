@@ -108,6 +108,8 @@ function renderFooter(t, index) {
           t('action.coffee'),
         )
       : null,
+    // The links in index.html, which translateElements translates.
+    ...$('footer').querySelectorAll('[data-i18n]'),
   );
 }
 

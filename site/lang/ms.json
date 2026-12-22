@@ -79,5 +79,7 @@
   "help.tipAll": "Jika ada beberapa perkataan, semuanya mesti sepadan: {example}",
   "help.tipPhrase": "Petik frasa: {phrase} · kecualikan perkataan: {exclude}",
   "help.tipChinese": "Cina Tradisional dan Ringkas sepadan antara satu sama lain: {example}",
-  "footer.version": "Versi: {version}"
+  "footer.version": "Versi: {version}",
+  "footer.docs": "Dokumentasi",
+  "footer.privacy": "Dasar privasi"
 }

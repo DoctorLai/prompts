@@ -30,7 +30,7 @@ scripts/                   build.mjs (content → dist/), serve.mjs, dev.mjs, ba
 schema/                    JSON Schemas for the metadata files
 tests/unit/                Unit, build and translation tests (Vitest)
 tests/e2e/                 Browser tests (Playwright)
-docs/                      This document and the README screenshots
+docs/                      This document and the README screenshots (also published, see below)
 site.config.json           Site settings: title, address, links, comments, analytics and ads
 .github/workflows/         CI, coverage comments, deployment and badges
 ```
@@ -67,8 +67,12 @@ site.config.json           Site settings: title, address, links, comments, analy
    `sitemap.xml`, the Atom feed `feed.xml`, `404.html`, and the web app manifest with icons
    rendered from `site/favicon.svg`. The sitemap, the feed and the absolute addresses in link
    previews need the site's address (`url` in `site.config.json`) and are left out without it.
-   The gallery and prompt pages share the optional Google Analytics and AdSense scripts in their
-   `<head>`.
+   The gallery, prompt pages and documentation share the optional Google Analytics and AdSense
+   scripts in their `<head>`.
+6. **Write the documentation** ([`docs.mjs`](../scripts/lib/docs.mjs)): the README,
+   CONTRIBUTING.md, this document and PRIVACY.md become the pages `docs/`, `docs/contributing/`,
+   `docs/architecture/` and `privacy/`. Links between them lead to the pages, links to other files
+   of the repository to GitHub, and the README's badges are left out.
 
 The output is assembled in a temporary directory beside `dist/` and replaces it only after
 generation succeeds. A failed generation leaves the previous output unchanged, although the
@@ -77,8 +81,8 @@ If restoration also fails, the error identifies the retained backup directory.
 With `--strict`, warnings stop the build before output generation, preserving any previous build.
 
 `npm run validate` (`build.mjs --check`) runs step 1 and reads every image, but writes nothing.
-`npm run dev` builds, serves `dist/` and rebuilds when `content/`, `site/` or the site settings
-change.
+`npm run dev` builds, serves `dist/` and rebuilds when `content/`, `site/`, the documentation or
+the site settings change.
 
 ## What dist/ contains
 
@@ -92,6 +96,7 @@ change.
 | `media/thumbs/`, `media/display/` | WebP thumbnails (600×800) and display images (at most 1600 px) |
 | `media/cards/`                    | Link-preview images (1200×630 JPEG)                            |
 | `p/<category>/<name>/`            | The page of each prompt, e.g. `p/girl/photo/home/12/`          |
+| `docs/`, `privacy/`               | The documentation and the privacy policy                       |
 | `sitemap.xml`, `feed.xml`         | For search engines and feed readers (only when `url` is set)   |
 | `manifest.webmanifest`, `icons/`  | For installing the site as an app                              |
 | `404.html`                        | Shown for missing addresses; forwards old prompt addresses     |

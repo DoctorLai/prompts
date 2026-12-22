@@ -7,6 +7,7 @@ import { createNormalizer } from '../../site/src/search.js';
 import { loadChineseMaps, subsetForCorpus } from './chinese.mjs';
 import { naturalCompare, scanContent } from './content.mjs';
 import { Diagnostics } from './diagnostics.mjs';
+import { DOCS, DOC_IMAGES, renderMarkdown } from './docs.mjs';
 import { readGitDates, readGitVersion } from './git.mjs';
 import {
   createAppIcons,
@@ -19,6 +20,7 @@ import {
 import { defaultTitle, detectLanguage, extractAspectRatio } from './metadata.mjs';
 import {
   escapeHtml,
+  renderDocPage,
   renderFeed,
   renderHomeHead,
   renderManifest,
@@ -253,7 +255,7 @@ export async function build({
     return { diagnostics, stats, index: null };
   }
 
-  assertSafeOutDir(outDir, { root, sources: [contentDir, siteDir] });
+  assertSafeOutDir(outDir, { root, sources: [contentDir, siteDir, path.join(root, 'docs')] });
   await fs.mkdir(path.dirname(outDir), { recursive: true });
   const temporary = await fs.mkdtemp(path.join(path.dirname(outDir), '.prompts-build-'));
   const stagingDir = path.join(temporary, 'next');
@@ -314,12 +316,14 @@ export async function build({
     const buildId = sha256(JSON.stringify(stable), assets.hash, translations).slice(0, 12);
     await fs.writeFile(path.join(stagingDir, 'data', 'index.json'), JSON.stringify(index));
     const covers = new Map(prompts.map((p) => [p.id, sources.get(p.id)[0]?.path]));
+    const docs = await publishDocs(index, { root, outDir: stagingDir, assetsDir: assets.dir });
     const { card: homeCard, ordered } = await publishPages(index, {
       outDir: stagingDir,
       cacheDir,
       siteDir,
       assetsDir: assets.dir,
       covers,
+      docs,
     });
     await writeHtml(siteDir, stagingDir, {
       assetsDir: assets.dir,
@@ -394,10 +398,11 @@ async function publishImage(prompt, image, { outDir, cacheDir }) {
  * @param {object} index the finished data/index.json
  * @param {object} options
  * @param {Map<string, string | undefined>} options.covers the first source image of each prompt
+ * @param {{path: string}[]} options.docs the published documentation pages
  * @returns {Promise<{card: {src: string, width: number, height: number} | null, ordered: object[]}>}
  *   the gallery's link preview, and the prompts in the gallery's order
  */
-async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, covers }) {
+async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, covers, docs }) {
   const catalog = createCatalog(index);
   // The gallery's default order (newest first), which "previous" and "next" follow too.
   const ordered = catalog.search(defaultState()).results.map((entry) => entry.prompt);
@@ -435,7 +440,10 @@ async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, cover
 
   const { site } = index;
   if (site.url) {
-    await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemap({ site, prompts: ordered }));
+    await fs.writeFile(
+      path.join(outDir, 'sitemap.xml'),
+      renderSitemap({ site, prompts: ordered, docs }),
+    );
     await fs.writeFile(path.join(outDir, 'feed.xml'), renderFeed({ site, prompts: ordered }));
   }
   await fs.writeFile(path.join(outDir, '404.html'), renderNotFoundPage({ site, assetsDir }));
@@ -446,6 +454,33 @@ async function publishPages(index, { outDir, cacheDir, siteDir, assetsDir, cover
     await fs.writeFile(path.join(outDir, 'icons', name), data);
   }
   return { card: homeCard, ordered };
+}
+
+/**
+ * Write the documentation pages with their images. Files the repository does not have are left out.
+ * @returns {Promise<object[]>} the entries of DOCS that were published
+ */
+async function publishDocs(index, { root, outDir, assetsDir }) {
+  const ifExists = (error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  };
+  const texts = await Promise.all(
+    DOCS.map((doc) => fs.readFile(path.join(root, doc.file), 'utf8').catch(ifExists)),
+  );
+  const docs = DOCS.filter((_, i) => texts[i] !== null);
+  for (const [i, doc] of DOCS.entries()) {
+    if (texts[i] === null) continue;
+    const siteRoot = '../'.repeat(doc.path.split('/').length - 1);
+    const html = renderMarkdown(texts[i], { file: doc.file, root: siteRoot, site: index.site });
+    const page = renderDocPage({ doc, docs, html, root: siteRoot, index, assetsDir });
+    await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
+    await fs.writeFile(path.join(outDir, doc.path, 'index.html'), page);
+  }
+  await fs
+    .cp(path.join(root, DOC_IMAGES), path.join(outDir, DOC_IMAGES), { recursive: true })
+    .catch(ifExists);
+  return docs;
 }
 
 /** Hash the names and contents of the files directly in `dir` ('' when it does not exist). */

@@ -79,5 +79,7 @@
   "help.tipAll": "多個詞須全部符合：{example}",
   "help.tipPhrase": "用引號搜尋片語：{phrase} · 排除某個詞：{exclude}",
   "help.tipChinese": "繁體中文與簡體中文可互相比對：{example}",
-  "footer.version": "版本：{version}"
+  "footer.version": "版本：{version}",
+  "footer.docs": "文件",
+  "footer.privacy": "隱私權政策"
 }

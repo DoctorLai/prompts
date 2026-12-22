@@ -1,37 +1,47 @@
 # Prompts
 
+<!-- badges:start (left out of the site's documentation page) -->
+
 [![CI](https://github.com/doctorlai/prompts/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/doctorlai/prompts/actions/workflows/ci.yml)
 [![Deploy](https://github.com/doctorlai/prompts/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/doctorlai/prompts/actions/workflows/deploy.yml)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fdoctorlai.github.io%2Fprompts%2F&label=website)](https://doctorlai.github.io/prompts/)
 [![Version](https://img.shields.io/github/package-json/v/doctorlai/prompts?label=version)](CHANGELOG.md)
-[![Last commit](https://img.shields.io/github/last-commit/doctorlai/prompts)](https://github.com/doctorlai/prompts/commits/main)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/doctorlai/prompts)](https://github.com/doctorlai/prompts/graphs/commit-activity)
 [![License: MIT](https://img.shields.io/github/license/doctorlai/prompts)](LICENSE)
 
 [![Prompts](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fprompts%2Fbadges%2Fprompts.json)](content)
 [![Images](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fprompts%2Fbadges%2Fimages.json)](content)
 [![UI languages](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fprompts%2Fbadges%2Fui-languages.json)](#languages)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Privacy policy](https://img.shields.io/badge/privacy-policy-blue)](PRIVACY.md)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/y0btg5r)
+
+<details>
+<summary>Repository activity and languages</summary>
+
+[![Last commit](https://img.shields.io/github/last-commit/doctorlai/prompts)](https://github.com/doctorlai/prompts/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/doctorlai/prompts)](https://github.com/doctorlai/prompts/graphs/commit-activity)
 [![JavaScript](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fprompts%2Fbadges%2Fjavascript.json)](https://github.com/search?q=repo%3Adoctorlai%2Fprompts+language%3AJavaScript&type=code)
 [![Top language](https://img.shields.io/github/languages/top/doctorlai/prompts)](https://github.com/doctorlai/prompts)
 [![Node.js](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdoctorlai%2Fprompts%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&logo=nodedotjs&logoColor=white&color=339933)](https://nodejs.org/)
 [![Code style: Prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://prettier.io/)
 [![Repo size](https://img.shields.io/github/repo-size/doctorlai/prompts)](https://github.com/doctorlai/prompts)
-
 [![Stars](https://img.shields.io/github/stars/doctorlai/prompts?style=flat)](https://github.com/doctorlai/prompts/stargazers)
 [![Forks](https://img.shields.io/github/forks/doctorlai/prompts?style=flat)](https://github.com/doctorlai/prompts/forks)
 [![Watchers](https://img.shields.io/github/watchers/doctorlai/prompts?style=flat)](https://github.com/doctorlai/prompts/watchers)
 [![Open issues](https://img.shields.io/github/issues/doctorlai/prompts)](https://github.com/doctorlai/prompts/issues)
 [![Open pull requests](https://img.shields.io/github/issues-pr/doctorlai/prompts)](https://github.com/doctorlai/prompts/pulls)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Privacy policy](https://img.shields.io/badge/privacy-policy-blue)](PRIVACY.md)
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/y0btg5r)
+
+</details>
+
+<!-- badges:end -->
 
 A searchable, multilingual gallery of AI image-generation prompts and the images they produced.
 Everything is static: the prompts and images live in this repository, a build script indexes them
 into a JSON file, and a small framework-free web app lets you search, filter and browse them. No
 server and no account needed; comments are hosted by [Disqus](https://disqus.com/).
 
-**Live site:** <https://doctorlai.github.io/prompts/>
+**Live site:** <https://doctorlai.github.io/prompts/> ·
+**Documentation:** <https://doctorlai.github.io/prompts/docs/>
 
 <p align="center">
   <img src="docs/images/gallery.webp" width="76%" alt="The gallery in the dark theme: the search box, the category filter with its sub-categories, the language and tag filters, and cards with each prompt's image, title, the start of the prompt and its tags" />
@@ -112,8 +122,8 @@ npm install
 npm start        # builds into dist/ and serves it at http://localhost:8080
 ```
 
-`npm run dev` does the same but rebuilds whenever `content/`, `site/` or `site.config.json` changes
-(refresh the browser to see the result).
+`npm run dev` does the same but rebuilds whenever `content/`, `site/`, `site.config.json` or the
+documentation changes (refresh the browser to see the result).
 
 > Opening `dist/index.html` directly from disk does not work: browsers block `file://` pages from
 > loading the JSON index. Always use `npm start` (or any static web server).
@@ -257,9 +267,10 @@ title and the start of the prompt as its description, the tags as keywords, and 
 - **Share** and **Copy link** in the prompt view hand out the address of that page with `#open`,
   e.g. `…/p/girl/photo/home/12/#open?image=3`. Link previews ignore the part after `#` and show
   the page; people who open the link go straight to the prompt (and image) in the gallery.
-- **[`sitemap.xml`](https://doctorlai.github.io/prompts/sitemap.xml)** lists the gallery and every
-  prompt page with its images. To get the prompts into Google sooner, add the site to
-  [Google Search Console](https://search.google.com/search-console) and submit the sitemap there.
+- **[`sitemap.xml`](https://doctorlai.github.io/prompts/sitemap.xml)** lists the gallery, the
+  documentation and every prompt page with its images. To get the prompts into Google sooner, add
+  the site to [Google Search Console](https://search.google.com/search-console) and submit the
+  sitemap there.
   (A `robots.txt` cannot point to it: that file only works at the root of `doctorlai.github.io`,
   which this project site does not control.)
 - **[`feed.xml`](https://doctorlai.github.io/prompts/feed.xml)** is an Atom feed of the 50 newest
@@ -268,6 +279,10 @@ title and the start of the prompt as its description, the tags as keywords, and 
   the prompt and the first tags) with a link to its page, for search engines that do not run
   JavaScript. Browsers without JavaScript show this list instead of the app. Its keywords are the
   20 most used tags.
+- **The [documentation](https://doctorlai.github.io/prompts/docs/)** is made from this README,
+  [CONTRIBUTING.md](CONTRIBUTING.md) and [ARCHITECTURE.md](docs/ARCHITECTURE.md), and the
+  [privacy policy](https://doctorlai.github.io/prompts/privacy/) from [PRIVACY.md](PRIVACY.md), so
+  edit these files to change the pages. The site's footer links to both.
 - **`404.html`** is the page GitHub Pages shows for an address that does not exist, with a link
   to the gallery. The old address of a prompt that moved to another folder forwards to its new
   page instead, as long as no other prompt has the same name.
@@ -344,8 +359,9 @@ All are optional unless noted.
 The build adds a final `/` to `url` when it is missing, so generated links keep the site's
 sub-path.
 
-Both Google scripts are enabled here on the gallery and every prompt page. To disable either
-one, set its switch to `false` (or omit it) and rebuild. You can keep the client ID in place.
+Both Google scripts are enabled here on the gallery, the prompt pages and the documentation. To
+disable either one, set its switch to `false` (or omit it) and rebuild. You can keep the client ID
+in place.
 
 Each prompt has its own Disqus thread, named `prompt/<id>` (for example
 `prompt/girl/photo/home/12`), so its comments stay with it when the site moves. Moving the
@@ -360,8 +376,8 @@ that other sites cannot show them.
 `npm run build` turns `content/` into a static site in `dist/`. It validates the files, detects
 each prompt's language and aspect ratio, reads the "added" dates from git history, makes WebP
 thumbnails and display images (cached in `.cache/`), and writes the JSON index the app loads,
-the prompt pages, the sitemap, the feed and the app icons. The web app is plain HTML, CSS and ES
-modules without a framework. It keeps its whole state in the URL hash (`#/?q=kitchen&tags=night`
+the prompt pages, the documentation, the sitemap, the feed and the app icons. The web app is plain
+HTML, CSS and ES modules without a framework. It keeps its whole state in the URL hash (`#/?q=kitchen&tags=night`
 or `#/prompt/girl/photo/home/12?image=3`), so it works on any static host, under any sub-path.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the repository layout, the build steps,

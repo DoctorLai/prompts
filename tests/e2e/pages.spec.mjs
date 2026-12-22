@@ -144,3 +144,14 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   });
 });
+
+test('links to the documentation and the privacy policy in the footer', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#footer').getByRole('link', { name: 'Docs' }).click();
+  await expect(page).toHaveURL(/\/docs\/$/);
+  const screenshot = page.locator('.doc img').first();
+  await expect.poll(() => screenshot.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.locator('.site-footer').getByRole('link', { name: 'Privacy policy' }).click();
+  await expect(page).toHaveURL(/\/privacy\/$/);
+  await expect(page.getByRole('link', { name: 'Ads Settings' })).toBeVisible();
+});

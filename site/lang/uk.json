@@ -99,5 +99,7 @@
   "help.tipAll": "Якщо слів кілька, мають збігтися всі: {example}",
   "help.tipPhrase": "Фраза в лапках: {phrase} · виключити слово: {exclude}",
   "help.tipChinese": "Традиційні та спрощені ієрогліфи вважаються однаковими: {example}",
-  "footer.version": "Версія: {version}"
+  "footer.version": "Версія: {version}",
+  "footer.docs": "Документація",
+  "footer.privacy": "Політика конфіденційності"
 }

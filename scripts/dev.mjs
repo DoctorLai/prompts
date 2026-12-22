@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Development mode: build, serve dist/ and rebuild whenever content/, site/ or the site config
- * changes (thumbnails are cached, so rebuilds are fast). Refresh the browser to see changes.
+ * Development mode: build, serve dist/ and rebuild whenever content/, site/, the
+ * documentation or the site config changes (thumbnails are cached, so rebuilds are fast). Refresh the browser to see changes.
  * Usage: node scripts/dev.mjs [--port 8080] [--host 127.0.0.1]
  */
 import { watch } from 'node:fs';
@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { build } from './lib/build.mjs';
+import { DOCS } from './lib/docs.mjs';
 import { startServer } from './serve.mjs';
 
 const DEBOUNCE_MS = 250;
@@ -62,5 +63,7 @@ await startServer({ dir: outDir, port: Number(values.port), host: values.host })
 for (const dir of ['content', 'site']) {
   watch(path.join(root, dir), { recursive: true }, schedule);
 }
-watch(path.join(root, 'site.config.json'), schedule);
-console.log('Watching content/, site/ and site.config.json for changes…');
+for (const file of ['site.config.json', ...DOCS.map((doc) => doc.file)]) {
+  watch(path.join(root, file), schedule);
+}
+console.log('Watching content/, site/, the documentation and site.config.json for changes…');

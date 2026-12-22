@@ -79,5 +79,7 @@
   "help.tipAll": "Birden çok kelime yazarsanız hepsi eşleşmelidir: {example}",
   "help.tipPhrase": "Bir ifadeyi tırnak içine alın: {phrase} · bir kelimeyi hariç tutun: {exclude}",
   "help.tipChinese": "Geleneksel ve Basitleştirilmiş Çince birbiriyle eşleşir: {example}",
-  "footer.version": "Sürüm: {version}"
+  "footer.version": "Sürüm: {version}",
+  "footer.docs": "Belgeler",
+  "footer.privacy": "Gizlilik politikası"
 }

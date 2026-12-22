@@ -79,5 +79,7 @@
   "help.tipAll": "複数の語を入力すると、すべてに一致するものを探します：{example}",
   "help.tipPhrase": "フレーズは引用符で囲む：{phrase} · 語を除外：{exclude}",
   "help.tipChinese": "繁体字と簡体字は相互に一致します：{example}",
-  "footer.version": "バージョン：{version}"
+  "footer.version": "バージョン：{version}",
+  "footer.docs": "ドキュメント",
+  "footer.privacy": "プライバシーポリシー"
 }

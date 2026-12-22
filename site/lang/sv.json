@@ -82,5 +82,7 @@
   "help.tipAll": "Med flera ord måste alla matcha: {example}",
   "help.tipPhrase": "Citera en fras: {phrase} · uteslut ett ord: {exclude}",
   "help.tipChinese": "Traditionell och förenklad kinesiska matchar varandra: {example}",
-  "footer.version": "Version: {version}"
+  "footer.version": "Version: {version}",
+  "footer.docs": "Dokumentation",
+  "footer.privacy": "Integritetspolicy"
 }

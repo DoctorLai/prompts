@@ -79,5 +79,7 @@
   "help.tipAll": "여러 단어를 입력하면 모두 일치해야 합니다: {example}",
   "help.tipPhrase": "구문은 따옴표로 묶기: {phrase} · 단어 제외: {exclude}",
   "help.tipChinese": "번체와 간체 중국어는 서로 일치합니다: {example}",
-  "footer.version": "버전: {version}"
+  "footer.version": "버전: {version}",
+  "footer.docs": "문서",
+  "footer.privacy": "개인정보처리방침"
 }

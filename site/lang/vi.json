@@ -79,5 +79,7 @@
   "help.tipAll": "Khi nhập nhiều từ, tất cả phải khớp: {example}",
   "help.tipPhrase": "Đặt cụm từ trong dấu ngoặc kép: {phrase} · loại trừ một từ: {exclude}",
   "help.tipChinese": "Tiếng Trung phồn thể và giản thể khớp với nhau: {example}",
-  "footer.version": "Phiên bản: {version}"
+  "footer.version": "Phiên bản: {version}",
+  "footer.docs": "Tài liệu",
+  "footer.privacy": "Chính sách quyền riêng tư"
 }

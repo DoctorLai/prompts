@@ -2,7 +2,8 @@
 
 **In short:** the gallery has no accounts and stores your settings in your browser. It uses
 Google Analytics to measure visits, Google AdSense for ads and [Disqus](https://disqus.com/)
-for comments. These services may set cookies and track visits.
+for comments. These services may set cookies and track visits; see
+[how to opt out](#advertising-cookies-and-how-to-opt-out).
 
 ## What the site stores in your browser
 
@@ -24,13 +25,29 @@ browser settings; private windows forget them when they are closed.
 From its own address: the page, its scripts and styles, the translations, the prompt index and
 the images. The **Buy me a coffee** button is a plain link, not a Buy Me a Coffee widget.
 
-Both the gallery and individual prompt pages (`/p/`) load the shared
+The gallery, the prompt pages (`/p/`) and the documentation load the shared
 [Google Analytics script](https://doctorlai.github.io/ga.js) and Google AdSense. The shared
 script loads Google Tag Manager on HTTPS pages. Google receives your IP address, browser
-details and the page address. Google and its ad partners may use cookies to measure visits
-and personalise ads based on visits here and elsewhere. See
-[how Google uses data](https://policies.google.com/technologies/partner-sites) and manage
-personalised ads in [My Ad Center](https://myadcenter.google.com/).
+details and the page address.
+
+### Advertising cookies and how to opt out
+
+Third-party vendors, including Google, use cookies to serve ads based on your prior visits to
+this website or other websites. Google's use of advertising cookies enables it and its partners
+to serve ads to you based on your visits to this site and other sites on the Internet. See
+[how Google uses data](https://policies.google.com/technologies/partner-sites).
+
+- **Personalised ads from Google:** turn them off in
+  [Ads Settings](https://adssettings.google.com/).
+- **Personalised ads from other vendors:** opt out at
+  [aboutads.info](https://www.aboutads.info/choices/) or, in Europe,
+  [youronlinechoices.eu](https://www.youronlinechoices.eu/).
+- **Google Analytics:** install the
+  [opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).
+
+You can also block or delete cookies in your browser settings. The site works without them.
+
+### Comments
 
 Only the gallery loads Disqus for comments:
 

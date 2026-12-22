@@ -41,6 +41,7 @@ describe('build', () => {
     await makeImage(path.join(content, '01-1.png'), 300, 400);
     await makeImage(path.join(content, '01-2.png'), 2400, 1200);
     await fs.writeFile(path.join(content, 'night-kitchen.txt'), 'A late night kitchen, 9:16');
+    await fs.writeFile(path.join(root, 'PRIVACY.md'), '# Privacy\n\nSee [the guide](README.md).');
     result = await build({ root, siteDir, outDir, cacheDir: path.join(root, '.cache') });
   });
 
@@ -170,10 +171,13 @@ describe('build', () => {
       locations.map((match) => match[1]),
       [
         'https://example.com/prompts/',
+        // The only documentation file here: the others are left out.
+        'https://example.com/prompts/privacy/',
         'https://example.com/prompts/p/girl/night-kitchen/',
         'https://example.com/prompts/p/girl/01/',
       ],
     );
+    assert.match(await read('privacy/index.html'), /<h1 id="privacy">Privacy<\/h1>/);
     assert.equal((await read('feed.xml')).match(/<entry>/g).length, 2);
     assert.match(await read('404.html'), /<title>Page not found · Test &lt;Prompts&gt;<\/title>/);
 

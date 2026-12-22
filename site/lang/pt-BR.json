@@ -79,5 +79,7 @@
   "help.tipAll": "Com várias palavras, todas precisam corresponder: {example}",
   "help.tipPhrase": "Use aspas para buscar uma frase: {phrase} · exclua uma palavra: {exclude}",
   "help.tipChinese": "Chinês tradicional e simplificado correspondem entre si: {example}",
-  "footer.version": "Versão: {version}"
+  "footer.version": "Versão: {version}",
+  "footer.docs": "Documentação",
+  "footer.privacy": "Política de privacidade"
 }

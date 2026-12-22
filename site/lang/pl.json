@@ -99,5 +99,7 @@
   "help.tipAll": "Przy kilku słowach muszą pasować wszystkie: {example}",
   "help.tipPhrase": "Fraza w cudzysłowie: {phrase} · wyklucz słowo: {exclude}",
   "help.tipChinese": "Chiński tradycyjny i uproszczony są traktowane tak samo: {example}",
-  "footer.version": "Wersja: {version}"
+  "footer.version": "Wersja: {version}",
+  "footer.docs": "Dokumentacja",
+  "footer.privacy": "Polityka prywatności"
 }
