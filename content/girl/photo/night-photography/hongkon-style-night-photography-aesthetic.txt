@@ -1,0 +1,75 @@
+1. Neon Street — Crossed Legs (霓虹街头)
+Photorealistic cinematic night street portrait of a beautiful 25-year-old East Asian woman, delicate feminine facial features, small oval face, expressive almond-shaped eyes, fair luminous skin, natural peach blush, soft coral lips, subtle Korean makeup, slightly messy black hair tied in a loose low ponytail, wispy bangs and loose face-framing strands, small silver hoop earrings.
+
+Wearing a fitted pale blush pink short-sleeved button-up office blouse, slightly unbuttoned collar, tucked into a high-waisted fitted black pencil mini skirt, sheer black pantyhose, grey office lanyard with a transparent employee ID card hanging around her waist.
+
+Standing casually beside a rain-soaked city street at night, legs elegantly crossed, slightly leaning forward, head tilted gently to one side, looking directly into the camera with a quiet, captivating and slightly melancholic expression. Her right hand loosely holding a silver aluminium beverage can beside her thigh, her left hand resting behind her back.
+
+Busy Hong Kong-inspired commercial district, glowing red and orange neon shop signs, blurred passing taxis, illuminated skyscrapers, warm streetlights, wet asphalt reflecting colourful lights, puddles along the pavement, beautiful creamy background bokeh.
+
+Direct on-camera flash, warm tungsten ambient lighting, vintage 1990s Hong Kong street photography, nostalgic analogue film aesthetic, Kodak Portra 800 colours, subtle film grain, soft halation, slightly faded blacks, warm orange colour grading, realistic skin texture, candid fashion editorial photography, 50mm lens, f/1.8, shallow depth of field, three-quarter length portrait, vertical 9:16 composition.
+
+2. Rainy Night — Playing with Hair (雨夜撩发)
+Ultra-photorealistic cinematic street fashion portrait of a gorgeous 25-year-old East Asian woman with a delicate oval face, captivating dark brown eyes, naturally defined eyebrows, porcelain fair skin, soft peach makeup, glossy coral pink lips, long flowing slightly damp black hair, natural wispy curtain bangs, loose strands blowing across her face, delicate silver earrings.
+
+Wearing a fitted light pink short-sleeved collared button-up blouse with the upper buttons undone, high-waisted black bodycon pencil mini skirt, translucent sheer black pantyhose, blue-grey employee lanyard and plastic office ID badge.
+
+Standing in the middle of a quiet rain-soaked metropolitan side street at midnight, subtly shifting her hips to one side, upper body leaning diagonally, left hand gently lifting and playing with her hair near her shoulder, right hand holding a metallic silver beverage can in front of her thighs. Relaxed posture, soft mysterious expression, looking directly at the camera, understated feminine elegance.
+
+Towering modern glass office skyscrapers illuminated with cool cyan and blue window lights, narrow urban buildings on both sides, distant neon storefronts, warm amber street lamps, wet reflective pavement, vivid blue and orange reflections stretching across the road.
+
+Slight Dutch camera angle, intimate knee-up composition, direct compact-camera flash illuminating her face and clothing, dark atmospheric background, cinematic teal and orange colour grading, vintage Japanese and Hong Kong nightlife photography, CineStill 800T film aesthetic, visible fine grain, soft focus glow, subtle light bloom, realistic fabric wrinkles and skin texture, 35mm lens, f/1.8, vertical 9:16 portrait.
+
+3. Red Brick Wall — Low-Angle Portrait (红砖墙低机位)
+Photorealistic low-angle cinematic fashion photograph of a beautiful adult East Asian woman in her mid-twenties, refined feminine facial features, small oval face, delicate jawline, expressive dark eyes, naturally luminous fair skin, subtle eyeliner, lightly flushed cheeks, soft glossy pink lips, long slightly tousled black hair falling naturally over her shoulders, loose strands partially covering her face.
+
+Wearing a soft pastel pink short-sleeved office shirt with a slightly raised open collar, tucked into a fitted high-waisted black mini pencil skirt, sheer black nylon pantyhose, grey corporate lanyard with an employee identification card hanging loosely.
+
+Leaning her back and shoulder against a weathered red brick wall on the right side of the frame, body turned sideways in a graceful three-quarter profile, one knee bent backwards with her foot resting against the wall, one hand casually holding a silver aluminium drink can beside her thigh, the other hand resting on a protruding brick ledge. Looking down towards the camera with a calm, confident, slightly dreamy expression.
+
+Old urban alleyway in a Hong Kong-inspired city at night, textured red brick architecture, dark navy night sky, distant illuminated office towers, blurred traffic headlights, orange street lamps, neon signs and rain puddles reflecting colourful city lights.
+
+Dramatic low camera position looking upwards, slightly tilted composition, strong direct frontal flash, warm highlights on the skin, deep atmospheric shadows, nostalgic 1990s Asian street photography, raw analogue snapshot aesthetic, Kodak Gold and CineStill film tones, subtle grain, soft halation, realistic proportions, detailed brick texture, 28mm lens, cinematic depth of field, vertical 9:16 composition.
+
+4. After Work — Walking Without Heels (深夜下班，手提高跟鞋)
+A cinematic full-body environmental portrait of a beautiful 25-year-old East Asian office woman standing alone on a rain-soaked metropolitan street late at night, delicate oval face, refined facial features, natural fair skin, subtle peach makeup, muted red lips, long loose slightly messy black hair cascading over one shoulder, wispy bangs, a quiet and slightly exhausted expression after a long working day.
+
+Wearing a slightly oversized pale pink long-sleeved button-up office blouse with an open collar and casually gathered sleeves, tucked into a high-waisted fitted black pencil mini skirt, sheer black pantyhose covering her legs and feet, grey corporate lanyard with a small employee photo ID badge.
+
+Standing naturally facing the camera, one foot slightly in front of the other, shoulders relaxed, right hand holding a silver aluminium beverage can, left hand carrying a pair of glossy black pointed-toe stiletto high heels by their heel counters. She has removed her shoes and is standing in her stocking-covered feet on the wet pavement, small ripples forming in a shallow puddle beneath her feet.
+
+Weathered old urban buildings and closed storefronts on the left, a towering modern glass skyscraper glowing with cool blue office lights on the upper right, distant orange street lamps, blurred cars and neon lights, extensive wet asphalt reflections, deep midnight blue sky, quiet lonely metropolitan atmosphere.
+
+Wide environmental composition, entire body visible from head to toes, subject occupying approximately 60 percent of the image height, generous negative space above her head, camera positioned slightly below waist level, subtle frontal flash balanced with ambient city lighting, cinematic teal and amber colour palette, nostalgic Hong Kong cinema atmosphere, analogue 35mm film photography, CineStill 800T, soft halation, natural film grain, dreamy bokeh, realistic skin and fabric textures, emotionally evocative storytelling, vertical 9:16 aspect ratio.
+
+Universal Negative Prompt（通用反向提示词）
+Use this for all four images if your image generator supports negative prompts.
+anime, illustration, cartoon, manga, CGI, 3D render, digital painting, doll-like face, plastic skin, waxy skin, excessive skin smoothing, artificial beauty filter, exaggerated body proportions, unrealistic anatomy, distorted face, asymmetrical eyes, crossed eyes, malformed hands, extra fingers, missing fingers, fused fingers, extra limbs, duplicated legs, unnatural joints, distorted feet, floating objects, duplicate beverage cans, multiple ID badges, inconsistent clothing, unnatural pose, excessive HDR, oversaturated colours, harsh studio lighting, daylight, flat lighting, excessive sharpness, excessive blur, low resolution, compression artifacts, watermark, signature, captions, readable corporate logos, multiple subjects, collage, split screen
+
+Recommended Generation Settings
+Parameter	Recommended value
+Aspect ratio	9:16
+Resolution	1120 × 2048 (matching originals)
+Style	Photorealistic RAW photography
+Film simulation	CineStill 800T / Kodak Portra 800
+Lighting	Direct on-camera flash
+Colour grading	Teal and orange
+Lens	28–50mm
+Aperture	f/1.8–f/2.8
+Film grain	Moderate
+Face restoration	Low or disabled
+Character consistency	Same face reference
+Images per generation	1
+Character Consistency Prompt（人物一致性）
+To generate all four as a coherent photoshoot, prepend the following to each prompt and use the same facial reference image.
+Create one independent photograph from a consistent four-photo cinematic night fashion series titled "After Hours — 午夜下班".
+
+Use the provided face reference strictly for character identity. Preserve the same adult woman's facial structure, eye shape, nose, lips, jawline, skin tone, body proportions and distinctive facial characteristics across all photographs.
+
+Maintain consistent wardrobe colours, black pencil skirt, sheer black pantyhose, grey employee lanyard, silver beverage can, and the same rain-soaked metropolitan night environment.
+
+The photographs should feel like consecutive moments from the same evening, captured by the same photographer using the same vintage analogue film camera. Allow natural variations in hairstyle, pose, camera angle, framing and expression.
+
+Generate exactly one photograph, one woman, no collage, no split-screen, no contact sheet, no typography.
+
+The most important visual ingredients are direct flash, slightly underexposed backgrounds, wet pavement reflections, visible analogue grain, warm–cool colour contrast, and naturally imperfect hair. These are what give the originals their distinctive 港风复古胶片感.
